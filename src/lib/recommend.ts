@@ -6,6 +6,7 @@ import {
 import type { Counter } from "../data/strategy";
 import { EXTRA_COUNTERS, EXTRA_THREATS } from "../data/guides";
 import { MATCHUP_TIPS } from "../data/matchupTips";
+import { canEngage, damageType } from "./composition";
 import {
   nextRole,
   otherTeam,
@@ -59,6 +60,8 @@ export function counteredBy(ownId: string) {
 export interface Recommendation {
   champion: Champion;
   reasons: { label: string; text: string }[];
+  /** 이 후보가 까다로워하는 상대 픽 */
+  risks: { name: string; text: string }[];
   score: number;
 }
 const PRIORITY = [
@@ -88,6 +91,7 @@ export function recommend(
   champions: Champion[],
   requestedRole?: Role,
   completedTeam: Team = "blue",
+  limit = 3,
 ): Recommendation[] {
   const turn = TURNS[draft.selections.length] ?? {
     team: completedTeam,
@@ -106,6 +110,7 @@ export function recommend(
   const hasTank = allies.some((s) =>
     byId.get(s.championId)?.tags.includes("Tank"),
   );
+  const allyChampions = allies.flatMap((s) => byId.get(s.championId) ?? []);
   const suggestions = pool.map((champion) => {
     let score = Math.max(0, 25 - PRIORITY.indexOf(champion.id));
     if (!PRIORITY.includes(champion.id)) score = 0;
@@ -176,13 +181,55 @@ export function recommend(
           text: "현재 아군에 탱커가 없어 전방에서 버티고 교전을 시작하는 역할을 보완할 수 있어요.",
         });
       }
+      // 아군이 둘 이상일 때, 조합에 비어 있는 요소를 채우는 후보를 조금 더 높게 봅니다.
+      if (allyChampions.length >= 2) {
+        const types = allyChampions.map(damageType);
+        const mine = damageType(champion);
+        if (types.every((t) => t === "physical") && mine === "magic") {
+          score += 10;
+          reasons.push({
+            label: "피해 유형 보완",
+            text: "아군이 물리 피해 위주라 마법 피해를 더해 상대의 방어 아이템 선택을 어렵게 해요.",
+          });
+        } else if (types.every((t) => t === "magic") && mine === "physical") {
+          score += 10;
+          reasons.push({
+            label: "피해 유형 보완",
+            text: "아군이 마법 피해 위주라 물리 피해를 더해 상대의 방어 아이템 선택을 어렵게 해요.",
+          });
+        }
+        if (!allyChampions.some(canEngage) && canEngage(champion)) {
+          score += 10;
+          reasons.push({
+            label: "진입 보완",
+            text: "아군에 먼저 싸움을 여는 수단이 없어요. 원하는 타이밍에 교전을 시작할 수 있게 해 줘요.",
+          });
+        }
+      }
       if (!reasons.length)
         reasons.push({
           label: `${ROLE_NAMES[role]} 후보`,
           text: `${ROLE_NAMES[role]} 자리를 채울 수 있는 선택이에요. 상대의 확정 픽과 본인의 숙련도를 함께 고려하세요.`,
         });
     }
-    return { champion, reasons: reasons.slice(0, 2), score };
+    // 픽 후보가 상대 픽에게 약한 경우를 함께 알려 줍니다.
+    const risks =
+      turn.action === "pick"
+        ? enemies.flatMap((enemy) => {
+            const counter = COUNTERS.find(
+              (c) => c.pick === enemy.championId && c.enemy === champion.id,
+            );
+            return counter
+              ? [
+                  {
+                    name: byId.get(enemy.championId)?.name ?? "",
+                    text: counter.reason,
+                  },
+                ]
+              : [];
+          })
+        : [];
+    return { champion, reasons: reasons.slice(0, 4), risks, score };
   });
   return suggestions
     .sort(
@@ -190,7 +237,7 @@ export function recommend(
         b.score - a.score ||
         a.champion.name.localeCompare(b.champion.name, "ko"),
     )
-    .slice(0, 3);
+    .slice(0, limit);
 }
 
 export function matchup(own: Champion, enemy: Champion) {

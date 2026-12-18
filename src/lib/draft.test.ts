@@ -15,6 +15,8 @@ import { ALL_COUNTERS, countersTo, matchup, recommend, threatFor } from "./recom
 import { COUNTERS, SYNERGIES } from "../data/strategy";
 import { MATCHUP_TIPS } from "../data/matchupTips";
 import { analyzeComposition } from "./composition";
+import { phasePlan, profileFor, responseAdvice, traitsOf } from "./insights";
+import { PROFILES } from "../data/profiles";
 const champions = data.champions as Champion[];
 const champion = (id: string) => champions.find((c) => c.id === id)!;
 const openingBans = [
@@ -193,6 +195,26 @@ describe("recommendations and matchup knowledge", () => {
     // strategy.ts에 팁이 직접 적힌 쌍을 포함해 모든 카운터 쌍이 세부 팁을 가집니다.
     for (const c of ALL_COUNTERS)
       expect(c.tips.length, `${c.pick}>${c.enemy}`).toBe(2);
+  });
+  it("has a profile and response advice for every champion", () => {
+    for (const c of champions) {
+      const profile = profileFor(c);
+      expect(profile, c.id).toBeDefined();
+      expect(profile!.strength.length, c.id).toBeGreaterThan(10);
+      expect(profile!.weakness.length, c.id).toBeGreaterThan(10);
+      expect(responseAdvice(c).length, c.id).toBeGreaterThan(0);
+      expect(traitsOf(c).length, c.id).toBeGreaterThan(0);
+    }
+    expect(Object.keys(PROFILES).every((id) => champions.some((c) => c.id === id))).toBe(true);
+    expect(phasePlan(champion("Renekton"), champion("Kayle"))).toContain("격차");
+    expect(phasePlan(champion("Kayle"), champion("Renekton"))).toContain("버티");
+  });
+  it("returns more candidates on request and flags risky picks", () => {
+    const d = pick(draftWithBans(), "Yasuo", "MID");
+    expect(recommend(d, champions, undefined, "blue", 8)).toHaveLength(8);
+    // 상대 픽이 야스오뿐이므로, 주의 대상이 있다면 모두 야스오여야 합니다.
+    for (const r of recommend(d, champions, "MID", "blue", 20))
+      for (const risk of r.risks) expect(risk.name).toBe("야스오");
   });
   it("summarises team compositions", () => {
     const team = (...ids: string[]) => ids.map(champion);

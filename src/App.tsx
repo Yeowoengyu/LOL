@@ -44,6 +44,12 @@ import {
 } from "./lib/draft";
 import type { Champion, Draft, Role, Team } from "./lib/draft";
 import { analyzeComposition } from "./lib/composition";
+import {
+  phasePlan,
+  profileFor,
+  responseAdvice,
+  traitsOf,
+} from "./lib/insights";
 import { countersTo, matchup, recommend, threatFor } from "./lib/recommend";
 
 const champions = rawData.champions as Champion[];
@@ -166,6 +172,67 @@ function Modal({
         {children}
       </div>
     </div>
+  );
+}
+// 추천 카드 아래쪽의 챔피언 프로필 요약입니다.
+function RecommendationProfile({ champion }: { champion: Champion }) {
+  const profile = profileFor(champion);
+  return (
+    <span className="card-profile">
+      <span className="card-traits">
+        {profile && <i className="timing">{profile.timingName} 강세</i>}
+        {traitsOf(champion).map((t) => (
+          <i key={t}>{t}</i>
+        ))}
+      </span>
+      {profile && (
+        <>
+          <span className="card-line">
+            <b>강점</b>
+            {profile.strength}
+          </span>
+          <span className="card-line weak">
+            <b>약점</b>
+            {profile.weakness}
+          </span>
+        </>
+      )}
+    </span>
+  );
+}
+// 상대법 창에서 한 챔피언의 프로필을 보여 줍니다.
+function ProfileCard({
+  champion,
+  heading,
+}: {
+  champion: Champion;
+  heading: string;
+}) {
+  const profile = profileFor(champion);
+  if (!profile) return null;
+  return (
+    <section className="profile-card">
+      <h4>
+        <Portrait champion={champion} />
+        {heading}
+        <span className="timing">{profile.timingName} 강세</span>
+      </h4>
+      <div className="card-traits">
+        {traitsOf(champion).map((t) => (
+          <i key={t}>{t}</i>
+        ))}
+      </div>
+      <dl>
+        <div>
+          <dt>강점</dt>
+          <dd>{profile.strength}</dd>
+        </div>
+        <div className="weak">
+          <dt>약점</dt>
+          <dd>{profile.weakness}</dd>
+        </div>
+      </dl>
+    </section>
   );
 }
 // 밴픽 진행 중 팀 패널에 보여주는 간단한 조합 분석입니다.
@@ -432,9 +499,15 @@ function MatchupModal({
       enemies[0]?.id ??
       "",
   );
-  const [tab, setTab] = useState<"matchup" | "skills">("matchup");
+  const [tab, setTab] = useState<"matchup" | "team" | "skills">("matchup");
   const enemy = championMap.get(enemyId);
   const guide = enemy && matchup(own, enemy);
+  const allyIds = teamSelections(draft, team, "pick").map((s) => s.championId);
+  const allySynergies = SYNERGIES.filter(
+    (s) => s.pair.includes(own.id) && s.pair.every((p) => allyIds.includes(p)),
+  );
+  const plan = enemy && phasePlan(own, enemy);
+  const advice = enemy ? responseAdvice(enemy) : [];
   const enemyCounters = enemy
     ? countersTo(enemy.id)
         // 내 챔피언이 카운터인 경우는 위 요약에서 이미 안내합니다.
@@ -478,8 +551,72 @@ function MatchupModal({
         >
           <BookOpen size={16} />내 챔피언 스킬
         </button>
+        <button
+          className={tab === "team" ? "active" : ""}
+          onClick={() => setTab("team")}
+        >
+          <Target size={16} />
+          상대 팀 전체
+        </button>
       </div>
-      {tab === "skills" ? (
+      {tab === "team" ? (
+        <div className="team-brief">
+          {enemies.length ? (
+            <>
+              <p className="team-brief-intro">
+                상대 {enemies.length}명의 핵심 스킬과 교전에서 조심할 점을 한
+                번에 확인하세요.
+              </p>
+              {enemies.map((c) => {
+                const threat = threatFor(c);
+                const profile = profileFor(c);
+                return (
+                  <article key={c.id}>
+                    <Portrait champion={c} />
+                    <div>
+                      <h4>
+                        {c.name}
+                        {profile && (
+                          <span className="timing">
+                            {profile.timingName} 강세
+                          </span>
+                        )}
+                      </h4>
+                      {threat && (
+                        <p>
+                          <b>핵심 {threat.key}</b>
+                          {threat.fight}
+                        </p>
+                      )}
+                      {profile && (
+                        <p className="weak">
+                          <b>약점</b>
+                          {profile.weakness}
+                        </p>
+                      )}
+                      <div className="card-traits">
+                        {responseAdvice(c).map((a) => (
+                          <i key={a.label}>{a.label}</i>
+                        ))}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+              <p className="source-note">
+                꼬리표는 이 챔피언을 상대할 때 고려할 대응 방향이에요. 스킬
+                구조 기준의 참고 정보이며 승률 통계가 아니에요.
+              </p>
+            </>
+          ) : (
+            <div className="no-opponent">
+              <Target size={28} />
+              <strong>상대 픽이 나오면 요약을 보여드려요</strong>
+              <p>상대 팀이 챔피언을 선택한 뒤 다시 눌러보세요.</p>
+            </div>
+          )}
+        </div>
+      ) : tab === "skills" ? (
         <div className="skill-list">
           <SkillRow symbol="P" skill={own.passive} />
           {own.spells.map((s, i) => (
@@ -492,6 +629,25 @@ function MatchupModal({
         </div>
       ) : (
         <>
+          <ProfileCard champion={own} heading={`${own.name} 운영 요약`} />
+          {allySynergies.length > 0 && (
+            <section className="counter-block synergy">
+              <h4>
+                <Sparkles size={15} />
+                아군과의 연계
+              </h4>
+              <ul className="plain-list">
+                {allySynergies.map((s) => (
+                  <li key={s.pair.join()}>
+                    <strong>
+                      {s.pair.map((p) => championMap.get(p)?.name).join(" + ")}
+                    </strong>
+                    {s.reason}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <div className="opponent-label">
             상대 챔피언 선택 <span>{enemies.length}명</span>
           </div>
@@ -554,6 +710,35 @@ function MatchupModal({
                     확인하세요.
                   </p>
                 </div>
+              )}
+              {plan && (
+                <section className="counter-block">
+                  <h4>
+                    <Flag size={15} />
+                    경기 흐름
+                  </h4>
+                  <p className="plain-text">{plan}</p>
+                </section>
+              )}
+              <ProfileCard
+                champion={enemy}
+                heading={`상대 ${enemy.name} 한눈에`}
+              />
+              {advice.length > 0 && (
+                <section className="counter-block">
+                  <h4>
+                    <Shield size={15} />
+                    {enemy.name} 대응 방향
+                  </h4>
+                  <ul className="advice-list">
+                    {advice.map((a) => (
+                      <li key={a.label}>
+                        <b>{a.label}</b>
+                        {a.text}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
               )}
               {enemyCounters.length > 0 && (
                 <section className="counter-block">
@@ -885,11 +1070,16 @@ export default function App() {
     champions,
     roleFilter === "ALL" ? undefined : roleFilter,
   );
-  const recommendations = recommend(
+  const ranked = recommend(
     draft,
     champions,
     roleFilter === "ALL" ? undefined : roleFilter,
+    "blue",
+    9,
   );
+  const recommendations = ranked.slice(0, 3);
+  // 뚜렷한 이유(시너지·대응)가 있는 후보만 추가로 보여 줍니다.
+  const moreCandidates = ranked.slice(3).filter((r) => r.score >= 80);
   const visible = champions.filter(
     (c) =>
       (roleFilter === "ALL" || c.roles.includes(roleFilter)) &&
@@ -1297,9 +1487,19 @@ export default function App() {
                         <span className="recommendation-rank">0{i + 1}</span>
                       </div>
                       <p>{r.reasons[0].text}</p>
-                      {r.reasons[1] && (
-                        <p className="second-reason">{r.reasons[1].text}</p>
-                      )}
+                      {r.reasons.slice(1).map((reason) => (
+                        <p className="second-reason" key={reason.label}>
+                          <b>{reason.label}</b>
+                          {reason.text}
+                        </p>
+                      ))}
+                      {r.risks.map((risk) => (
+                        <p className="card-risk" key={risk.name}>
+                          <b>상대 {risk.name} 주의</b>
+                          {risk.text}
+                        </p>
+                      ))}
+                      <RecommendationProfile champion={r.champion} />
                       <span className="recommendation-bottom">
                         {r.champion.roles
                           .map((role) => ROLE_NAMES[role])
@@ -1309,6 +1509,38 @@ export default function App() {
                     </button>
                   ))}
                 </div>
+                {moreCandidates.length > 0 && (
+                  <div className="more-candidates" aria-label="다른 후보">
+                    <h4>다른 후보</h4>
+                    <ul>
+                      {moreCandidates.map((r) => (
+                        <li key={r.champion.id}>
+                          <button
+                            className={
+                              selectedId === r.champion.id ? "is-selected" : ""
+                            }
+                            onClick={() =>
+                              selectChampion(
+                                r.champion,
+                                turn.action === "pick" ? targetRole : undefined,
+                              )
+                            }
+                            aria-label={`${r.champion.name} 후보 선택`}
+                          >
+                            <Portrait champion={r.champion} />
+                            <span>
+                              <strong>
+                                {r.champion.name}
+                                <small>{r.reasons[0].label}</small>
+                              </strong>
+                              <em>{r.reasons[0].text}</em>
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
                 <p className="recommendation-note">
                   <Info size={11} />
                   스킬 상호작용·포지션을 기준으로 한 참고 추천입니다. 실시간
