@@ -1474,6 +1474,8 @@ export default function App() {
     if (!selected || !turn) return;
     setDraft((d) => lockChampion(d, selected, selectedRole));
     setSelectedId(null);
+    // 확정하면 검색어를 비워 다음 차례에 전체 목록이 다시 보이게 합니다.
+    setQuery("");
   };
   const undo = () => {
     setDraft((d) => ({ selections: d.selections.slice(0, -1) }));
@@ -1533,6 +1535,14 @@ export default function App() {
         if (inSearch && query && first && first.id !== selectedId)
           selectChampion(first, roleFilter === "ALL" ? undefined : roleFilter);
         else if (selected) confirm();
+      } else if (
+        event.key === "Enter" &&
+        selected &&
+        target.closest?.(".champion-card.selected")
+      ) {
+        // 카드를 눌러 고른 직후에는 포커스가 카드에 남아 있으므로 여기서도 확정합니다.
+        event.preventDefault();
+        confirm();
       }
     };
     document.addEventListener("keydown", handler);
@@ -1575,7 +1585,10 @@ export default function App() {
         </div>
       </header>
       <main className="page-container">
-        <section className="hero">
+        <section
+          className={`hero ${draft.selections.length ? "is-collapsed" : ""}`}
+          aria-hidden={draft.selections.length > 0}
+        >
           <div className="hero-art" />
           <div className="hero-lines" />
           <div className="hero-copy">
@@ -1919,7 +1932,8 @@ export default function App() {
                       <Target size={10} />
                       카운터 후보
                     </i>
-                    <kbd>/</kbd> 검색 <kbd>Enter</kbd> 확정 <kbd>Ctrl+Z</kbd>{" "}
+                    <kbd>/</kbd> 검색 <kbd>Enter</kbd>·더블클릭 확정{" "}
+                    <kbd>Ctrl+Z</kbd>{" "}
                     되돌리기
                   </span>
                 </div>
@@ -1942,6 +1956,9 @@ export default function App() {
                             roleFilter === "ALL" ? undefined : roleFilter,
                           )
                         }
+                        onDoubleClick={() => {
+                          if (selectedId === c.id) confirm();
+                        }}
                         disabled={isUsed}
                         aria-label={`${c.name}${isUsed ? " 선택됨" : " 선택"}`}
                         aria-pressed={selectedId === c.id}
