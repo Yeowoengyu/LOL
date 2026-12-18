@@ -11,11 +11,18 @@ import {
   Crosshair,
   ExternalLink,
   Flag,
+  EyeOff,
   GitBranch,
   HeartHandshake,
+  History,
   Info,
   Layers3,
+  Link2,
+  Lock,
   RotateCcw,
+  SkipForward,
+  Timer,
+  Trash2,
   Search,
   Shield,
   ShieldBan,
@@ -51,6 +58,18 @@ import {
   traitsOf,
 } from "./lib/insights";
 import { countersTo, matchup, recommend, threatFor } from "./lib/recommend";
+import {
+  addRecord,
+  decodeDraft,
+  encodeDraft,
+  lockedChampions,
+  MAX_SERIES_GAMES,
+  parseRecords,
+  parseSeries,
+  parseSettings,
+  TURN_SECONDS,
+} from "./lib/session";
+import type { DraftRecord, Settings } from "./lib/session";
 
 const champions = rawData.champions as Champion[];
 const championMap = new Map(champions.map((c) => [c.id, c]));
@@ -63,6 +82,23 @@ const TAG_NAMES: Record<string, string> = {
   Support: "서포터",
 };
 const STORAGE_KEY = "draft-lab:v1";
+const SETTINGS_KEY = "draft-lab:settings";
+const RECORDS_KEY = "draft-lab:records";
+const SERIES_KEY = "draft-lab:series";
+const readStorage = (key: string) => {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+const writeStorage = (key: string, value: unknown) => {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // 저장이 막힌 브라우저에서는 현재 화면에서만 유지합니다.
+  }
+};
 const embeddedPortraits = (
   window as Window & {
     __DRAFT_LAB_PORTRAITS__?: Record<string, string>;
@@ -321,11 +357,13 @@ function LiveComposition({
 function TeamPanel({
   team,
   draft,
+  mine,
   onInspect,
   onRole,
 }: {
   team: Team;
   draft: Draft;
+  mine: boolean;
   onInspect: (id: string, team: Team) => void;
   onRole: (index: number, role: Role) => void;
 }) {
@@ -343,7 +381,10 @@ function TeamPanel({
         <span className="team-dot" />
         <div>
           <span className="team-en">{team.toUpperCase()} SIDE</span>
-          <h2>{TEAM_NAMES[team]}</h2>
+          <h2>
+            {TEAM_NAMES[team]}
+            {mine && <span className="mine-badge">내 팀</span>}
+          </h2>
         </div>
         <span className="pick-count">
           {picks.length}
@@ -844,12 +885,70 @@ function SkillRow({
     </div>
   );
 }
+// 완료 화면에서 두 팀의 조합 수치를 좌우로 나란히 비교합니다.
+function CompositionCompare({ draft }: { draft: Draft }) {
+  const [blue, red] = (["blue", "red"] as Team[]).map((team) => {
+    const ids = teamSelections(draft, team, "pick").map((s) => s.championId);
+    const report = analyzeComposition(ids.map((id) => championMap.get(id)!));
+    return {
+      magic: Math.round((report.magic / report.size) * 100),
+      crowdControl: report.crowdControl.length,
+      engage: report.engage.length,
+      frontline: report.frontline.length,
+      synergy: SYNERGIES.filter((s) => s.pair.every((id) => ids.includes(id)))
+        .length,
+    };
+  });
+  const rows: [string, number, number, number, string][] = [
+    ["마법 피해 비율", blue.magic, red.magic, 100, "%"],
+    ["군중 제어", blue.crowdControl, red.crowdControl, 5, "명"],
+    ["진입 수단", blue.engage, red.engage, 5, "명"],
+    ["전방 탱커", blue.frontline, red.frontline, 5, "명"],
+    [
+      "등록된 연계",
+      blue.synergy,
+      red.synergy,
+      Math.max(3, blue.synergy, red.synergy),
+      "개",
+    ],
+  ];
+  return (
+    <section className="composition-compare" aria-label="두 팀 조합 비교">
+      <h3>
+        <span className="blue">{TEAM_NAMES.blue}</span>
+        조합 비교
+        <span className="red">{TEAM_NAMES.red}</span>
+      </h3>
+      {rows.map(([label, b, r, max, unit]) => (
+        <div className="compare-row" key={label}>
+          <b>
+            {b}
+            {unit}
+          </b>
+          <span className="compare-bar blue">
+            <i style={{ width: `${(b / max) * 100}%` }} />
+          </span>
+          <em>{label}</em>
+          <span className="compare-bar red">
+            <i style={{ width: `${(r / max) * 100}%` }} />
+          </span>
+          <b>
+            {r}
+            {unit}
+          </b>
+        </div>
+      ))}
+    </section>
+  );
+}
 function Completion({
   draft,
   onInspect,
+  actions,
 }: {
   draft: Draft;
   onInspect: (id: string, team: Team) => void;
+  actions: ReactNode;
 }) {
   return (
     <section className="completion">
@@ -861,6 +960,8 @@ function Completion({
       <p>
         선택한 챔피언을 눌러 상대법을 확인하고, 마지막 게임 플랜을 세워보세요.
       </p>
+      <div className="completion-actions">{actions}</div>
+      <CompositionCompare draft={draft} />
       <p className="composition-note">
         조합 분석은 스킬 구조를 기준으로 한 참고 분류예요. 아이템 선택과
         숙련도에 따라 달라질 수 있고, 승률 통계가 아니에요.
@@ -1045,26 +1146,47 @@ function CounterBoard({
 }
 export default function App() {
   const [draft, setDraft] = useState<Draft>(() => {
-    try {
-      return restoreDraft(localStorage.getItem(STORAGE_KEY), champions);
-    } catch {
-      return { selections: [] };
-    }
+    // 공유 링크(#d=...)로 들어오면 그 밴픽을 먼저 보여 줍니다.
+    const shared = /^#d=([0-9a-z-]+)$/.exec(window.location.hash);
+    const fromLink = shared && decodeDraft(shared[1], champions);
+    if (fromLink) return fromLink;
+    return restoreDraft(readStorage(STORAGE_KEY), champions);
   });
+  const [settings, setSettings] = useState<Settings>(() =>
+    parseSettings(readStorage(SETTINGS_KEY)),
+  );
+  const [records, setRecords] = useState<DraftRecord[]>(() =>
+    parseRecords(readStorage(RECORDS_KEY), champions),
+  );
+  const [series, setSeries] = useState<Draft[]>(() =>
+    parseSeries(readStorage(SERIES_KEY), champions),
+  );
+  const [secondsLeft, setSecondsLeft] = useState(TURN_SECONDS);
+  const [toast, setToast] = useState<string | null>(null);
+  const [shareUrl, setShareUrl] = useState("");
+  const [panelsCompact, setPanelsCompact] = useState(true);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const trackRef = useRef<HTMLOListElement>(null);
   const [query, setQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState<Role | "ALL">("ALL");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selectedRole, setSelectedRole] = useState<Role>("TOP");
   const [infoModal, setInfoModal] = useState<
-    "guide" | "sources" | "reset" | null
+    "guide" | "sources" | "reset" | "records" | "share" | null
   >(null);
   const [report, setReport] = useState<{ id: string; team: Team } | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
   const gridRef = useRef<HTMLDivElement>(null);
   const turn = TURNS[draft.selections.length];
   const complete = !turn;
-  const used = new Set(draft.selections.map((s) => s.championId));
+  // 피어리스: 이전 세트에서 픽한 챔피언은 이번 세트에서 고를 수 없습니다.
+  const locked = settings.fearless
+    ? lockedChampions(series)
+    : new Set<string>();
+  const used = new Set([...draft.selections.map((s) => s.championId), ...locked]);
+  const available = champions.filter((c) => !locked.has(c.id));
   const selected = selectedId ? championMap.get(selectedId) : undefined;
+  const enemyTurn = !!turn && !!settings.myTeam && turn.team !== settings.myTeam;
   const targetRole = nextRole(
     draft,
     champions,
@@ -1072,7 +1194,7 @@ export default function App() {
   );
   const ranked = recommend(
     draft,
-    champions,
+    available,
     roleFilter === "ALL" ? undefined : roleFilter,
     "blue",
     9,
@@ -1083,11 +1205,24 @@ export default function App() {
   const visible = champions.filter(
     (c) =>
       (roleFilter === "ALL" || c.roles.includes(roleFilter)) &&
-      matchesSearch(c, query),
+      matchesSearch(c, query) &&
+      !(settings.hideTaken && used.has(c.id)),
+  );
+  // 격자에 표시할 추천·카운터 후보입니다.
+  const recommendedIds = new Set(recommendations.map((r) => r.champion.id));
+  const counterIds = new Set(
+    turn
+      ? teamSelections(
+          draft,
+          turn.action === "pick" ? otherTeam(turn.team) : turn.team,
+          "pick",
+        ).flatMap((s) => countersTo(s.championId).map((c) => c.pick))
+      : [],
   );
   const occupiedRoles = turn
     ? teamSelections(draft, turn.team, "pick").map((p) => p.role)
     : [];
+  const paused = !!report || !!infoModal;
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
@@ -1096,9 +1231,77 @@ export default function App() {
       setSaveFailed(true);
     }
   }, [draft]);
+  useEffect(() => writeStorage(SETTINGS_KEY, settings), [settings]);
+  useEffect(() => writeStorage(RECORDS_KEY, records), [records]);
+  useEffect(
+    () =>
+      writeStorage(
+        SERIES_KEY,
+        series.map((game) => encodeDraft(game, champions)),
+      ),
+    [series],
+  );
+  useEffect(() => {
+    // 공유 링크의 내용을 읽은 뒤에는 주소를 원래대로 되돌립니다.
+    if (window.location.hash.startsWith("#d="))
+      window.history.replaceState(
+        null,
+        "",
+        window.location.pathname + window.location.search,
+      );
+  }, []);
+  useEffect(() => {
+    // 완료한 밴픽은 기록에 자동으로 남깁니다.
+    if (draft.selections.length === TURNS.length)
+      setRecords((list) =>
+        addRecord(list, encodeDraft(draft, champions), Date.now()),
+      );
+  }, [draft]);
   useEffect(() => {
     gridRef.current?.scrollTo({ top: 0 });
   }, [query, roleFilter]);
+  useEffect(() => {
+    // 좁은 화면에서는 진행 막대가 가로로 넘치므로 현재 턴이 보이게 옮깁니다.
+    const track = trackRef.current;
+    const current = track?.querySelector<HTMLElement>(".current");
+    if (track && current)
+      track.scrollLeft =
+        current.offsetLeft - track.offsetLeft - track.clientWidth / 2;
+  }, [draft.selections.length]);
+  useEffect(() => {
+    setSecondsLeft(TURN_SECONDS);
+  }, [draft.selections.length, settings.timer]);
+  useEffect(() => {
+    if (!settings.timer || complete || paused) return;
+    const id = window.setInterval(
+      () => setSecondsLeft((s) => Math.max(0, s - 1)),
+      1000,
+    );
+    return () => window.clearInterval(id);
+  }, [settings.timer, complete, paused, draft.selections.length]);
+  useEffect(() => {
+    // 시간 초과: 골라 둔 챔피언이 있으면 그대로, 없으면 추천 1순위를 자동 확정합니다.
+    if (!settings.timer || !turn || secondsLeft > 0) return;
+    const champion =
+      selected ??
+      recommendations[0]?.champion ??
+      champions.find((c) => !used.has(c.id));
+    if (!champion) return;
+    setDraft((d) =>
+      lockChampion(d, champion, selected ? selectedRole : targetRole),
+    );
+    setSelectedId(null);
+    setToast(
+      `시간 초과 · ${champion.name} 자동 ${turn.action === "ban" ? "밴" : "픽"}`,
+    );
+    // secondsLeft가 0이 된 순간에만 실행합니다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [secondsLeft]);
+  useEffect(() => {
+    if (!toast) return;
+    const id = window.setTimeout(() => setToast(null), 3200);
+    return () => window.clearTimeout(id);
+  }, [toast]);
   const selectChampion = (c: Champion, role?: Role) => {
     if (used.has(c.id) || complete) return;
     setSelectedId(c.id);
@@ -1120,6 +1323,64 @@ export default function App() {
     setSelectedId(null);
   };
   const inspect = (id: string, team: Team) => setReport({ id, team });
+  const toggle = (key: "timer" | "fearless" | "hideTaken") =>
+    setSettings((s) => ({ ...s, [key]: !s[key] }));
+  const share = async () => {
+    const url = `${window.location.origin}${window.location.pathname}#d=${encodeDraft(draft, champions)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setToast("밴픽 링크를 복사했어요");
+    } catch {
+      // 복사가 막힌 브라우저에서는 주소를 직접 보여 줍니다.
+      setShareUrl(url);
+      setInfoModal("share");
+    }
+  };
+  const startNextSet = () => {
+    setSeries((games) => [...games, draft]);
+    setDraft({ selections: [] });
+    setSelectedId(null);
+    setQuery("");
+    setRoleFilter("ALL");
+  };
+  const openRecord = (record: DraftRecord) => {
+    const saved = decodeDraft(record.code, champions);
+    if (!saved) return;
+    setDraft(saved);
+    setSelectedId(null);
+    setInfoModal(null);
+  };
+  useEffect(() => {
+    // 단축키: / 검색, Enter 확정(검색 중에는 첫 결과 선택), Ctrl+Z 되돌리기
+    const handler = (event: KeyboardEvent) => {
+      if (paused || event.isComposing) return;
+      const target = event.target as HTMLElement;
+      const inSearch = target === searchRef.current;
+      const typing = ["INPUT", "SELECT", "TEXTAREA"].includes(target.tagName);
+      if (event.key === "/" && !typing) {
+        event.preventDefault();
+        searchRef.current?.focus();
+      } else if (
+        (event.ctrlKey || event.metaKey) &&
+        event.key.toLowerCase() === "z" &&
+        !(inSearch && query) &&
+        draft.selections.length
+      ) {
+        event.preventDefault();
+        undo();
+      } else if (
+        event.key === "Enter" &&
+        (inSearch || target === document.body)
+      ) {
+        const first = visible.find((c) => !used.has(c.id));
+        if (inSearch && query && first && first.id !== selectedId)
+          selectChampion(first, roleFilter === "ALL" ? undefined : roleFilter);
+        else if (selected) confirm();
+      }
+    };
+    document.addEventListener("keydown", handler);
+    return () => document.removeEventListener("keydown", handler);
+  });
   return (
     <div className="app-shell">
       <header className="site-header">
@@ -1214,6 +1475,7 @@ export default function App() {
             <button
               onClick={() => setInfoModal("reset")}
               disabled={!draft.selections.length}
+              aria-label="초기화"
             >
               <RotateCcw size={14} />
               <span>초기화</span>
@@ -1244,16 +1506,158 @@ export default function App() {
             <span>선택 완료</span>
           </span>
         </section>
-        <div className="draft-layout">
+        <ol className="turn-track" ref={trackRef} aria-label="20턴 진행 순서">
+          {TURNS.map((t, i) => {
+            const picked = draft.selections[i];
+            const champion = picked && championMap.get(picked.championId);
+            return (
+              <li
+                key={i}
+                className={`${t.team} ${t.action} ${champion ? "done" : ""} ${i === draft.selections.length ? "current" : ""} ${[6, 12, 16].includes(i) ? "phase-start" : ""}`}
+                title={`${i + 1}턴 · ${TEAM_NAMES[t.team]} ${t.action === "ban" ? "밴" : "픽"}${champion ? ` · ${champion.name}` : ""}`}
+                aria-current={i === draft.selections.length ? "step" : undefined}
+              >
+                {champion ? (
+                  <Portrait champion={champion} />
+                ) : (
+                  <span>{t.action === "ban" ? "밴" : "픽"}</span>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+        <div className="option-bar" role="group" aria-label="연습 설정">
+          <button
+            className={settings.timer ? "on" : ""}
+            aria-pressed={settings.timer}
+            onClick={() => toggle("timer")}
+            title="턴마다 30초 제한. 시간이 끝나면 골라 둔 챔피언(없으면 추천 1순위)이 자동 확정돼요."
+          >
+            <Timer size={14} />턴 타이머 {TURN_SECONDS}초
+          </button>
+          <button
+            className={settings.fearless ? "on" : ""}
+            aria-pressed={settings.fearless}
+            onClick={() => toggle("fearless")}
+            title="다전제 연습. 이전 세트에서 픽한 챔피언은 다음 세트에서 고를 수 없어요."
+          >
+            <Lock size={14} />
+            피어리스 다전제
+          </button>
+          <button
+            className={settings.hideTaken ? "on" : ""}
+            aria-pressed={settings.hideTaken}
+            onClick={() => toggle("hideTaken")}
+          >
+            <EyeOff size={14} />
+            밴·픽된 챔피언 숨기기
+          </button>
+          <div className="option-segment" role="group" aria-label="내 팀">
+            <span>내 팀</span>
+            {([null, "blue", "red"] as (Team | null)[]).map((team) => (
+              <button
+                key={team ?? "none"}
+                className={`${settings.myTeam === team ? "on" : ""} ${team ?? ""}`}
+                aria-pressed={settings.myTeam === team}
+                aria-label={`내 팀 ${team ? TEAM_NAMES[team] : "지정 안 함"}`}
+                onClick={() => setSettings((s) => ({ ...s, myTeam: team }))}
+              >
+                {team ? (team === "blue" ? "블루" : "레드") : "없음"}
+              </button>
+            ))}
+          </div>
+          <span className="option-spacer" />
+          <button
+            onClick={share}
+            disabled={!draft.selections.length}
+            title="현재 밴픽을 담은 주소를 복사해요"
+          >
+            <Link2 size={14} />
+            링크 복사
+          </button>
+          <button onClick={() => setInfoModal("records")}>
+            <History size={14} />
+            지난 밴픽 {records.length > 0 && <b>{records.length}</b>}
+          </button>
+          <button
+            className="compact-toggle"
+            aria-pressed={!panelsCompact}
+            onClick={() => setPanelsCompact((v) => !v)}
+          >
+            <Layers3 size={14} />
+            {panelsCompact ? "팀 조합 분석 펼치기" : "팀 조합 분석 접기"}
+          </button>
+        </div>
+        {settings.fearless && (
+          <div className="series-strip">
+            <strong>
+              <Lock size={13} />
+              피어리스 · {series.length + 1}세트
+            </strong>
+            {series.length ? (
+              <>
+                <span>이전 세트 사용 {locked.size}명</span>
+                <div className="series-locked">
+                  {[...locked].map((id) => (
+                    <Portrait key={id} champion={championMap.get(id)!} />
+                  ))}
+                </div>
+                <button
+                  onClick={() => {
+                    setSeries([]);
+                    setToast("피어리스 시리즈를 1세트부터 다시 시작해요");
+                  }}
+                >
+                  시리즈 처음부터
+                </button>
+              </>
+            ) : (
+              <span>
+                밴픽을 마친 뒤 ‘다음 세트 시작’을 누르면, 이번 세트에서 픽한
+                챔피언이 다음 세트에서 잠겨요.
+              </span>
+            )}
+          </div>
+        )}
+        <div
+          className={`draft-layout ${panelsCompact ? "panels-compact" : ""}`}
+        >
           <TeamPanel
             team="blue"
             draft={draft}
+            mine={settings.myTeam === "blue"}
             onInspect={inspect}
             onRole={(i, r) => setDraft((d) => changeRole(d, i, r))}
           />
           <div className="draft-center">
             {complete ? (
-              <Completion draft={draft} onInspect={inspect} />
+              <Completion
+                draft={draft}
+                onInspect={inspect}
+                actions={
+                  <>
+                    <button onClick={share}>
+                      <Link2 size={14} />
+                      결과 링크 복사
+                    </button>
+                    {settings.fearless &&
+                      (series.length < MAX_SERIES_GAMES - 1 ? (
+                        <button className="primary" onClick={startNextSet}>
+                          <SkipForward size={14} />
+                          다음 세트 시작 ({series.length + 2}세트)
+                        </button>
+                      ) : (
+                        <span>
+                          {MAX_SERIES_GAMES}세트까지 모두 진행했어요.
+                        </span>
+                      ))}
+                    <button onClick={() => setInfoModal("records")}>
+                      <History size={14} />
+                      지난 밴픽 보기
+                    </button>
+                  </>
+                }
+              />
             ) : (
               <section className="champion-panel" aria-label="챔피언 선택">
                 <div className={`turn-banner ${turn.team}`} aria-live="polite">
@@ -1270,14 +1674,35 @@ export default function App() {
                       {turn.action === "ban" ? "밴" : "픽"} 차례입니다
                     </strong>
                     <span>
-                      {turn.action === "ban"
-                        ? "상대에게 내어주고 싶지 않은 챔피언을 선택하세요."
-                        : "우리 팀의 다음 한 수를 선택하세요."}
+                      {enemyTurn
+                        ? "상대 팀 차례예요. 상대가 무엇을 고를지 예상해 보세요."
+                        : turn.action === "ban"
+                          ? "상대에게 내어주고 싶지 않은 챔피언을 선택하세요."
+                          : "우리 팀의 다음 한 수를 선택하세요."}
                     </span>
                   </div>
-                  <span className="turn-label">
-                    {turn.team.toUpperCase()} TO {turn.action.toUpperCase()}
-                  </span>
+                  {settings.timer ? (
+                    <span
+                      className={`turn-timer ${secondsLeft <= 10 ? "low" : ""}`}
+                      role="timer"
+                      aria-label={`남은 시간 ${secondsLeft}초`}
+                    >
+                      <Timer size={15} />
+                      <b>{secondsLeft}</b>초
+                    </span>
+                  ) : (
+                    <span className="turn-label">
+                      {turn.team.toUpperCase()} TO {turn.action.toUpperCase()}
+                    </span>
+                  )}
+                  {settings.timer && (
+                    <i
+                      className="timer-line"
+                      style={{
+                        width: `${(secondsLeft / TURN_SECONDS) * 100}%`,
+                      }}
+                    />
+                  )}
                 </div>
                 <div className="champion-toolbar">
                   <div className="role-filters" aria-label="포지션 필터">
@@ -1308,6 +1733,7 @@ export default function App() {
                   <label className="champion-search">
                     <Search size={15} />
                     <input
+                      ref={searchRef}
                       aria-label="챔피언 검색"
                       placeholder="챔피언 검색"
                       value={query}
@@ -1327,18 +1753,32 @@ export default function App() {
                   <span>
                     CHAMPION POOL <b>{visible.length}</b>
                   </span>
-                  <span>이름 · 영문 · 초성 검색</span>
+                  <span className="grid-legend">
+                    <i className="rec">
+                      <Sparkles size={10} />
+                      추천
+                    </i>
+                    <i className="counter">
+                      <Target size={10} />
+                      카운터 후보
+                    </i>
+                    <kbd>/</kbd> 검색 <kbd>Enter</kbd> 확정 <kbd>Ctrl+Z</kbd>{" "}
+                    되돌리기
+                  </span>
                 </div>
                 <div className="champion-grid" ref={gridRef}>
                   {visible.map((c) => {
                     const taken = draft.selections.findIndex(
                       (s) => s.championId === c.id,
                     );
-                    const isUsed = taken >= 0;
+                    const isLocked = locked.has(c.id);
+                    const isUsed = taken >= 0 || isLocked;
+                    const isRecommended = !isUsed && recommendedIds.has(c.id);
+                    const isCounter = !isUsed && counterIds.has(c.id);
                     return (
                       <button
                         key={c.id}
-                        className={`champion-card ${selectedId === c.id ? "selected" : ""} ${isUsed ? "unavailable" : ""}`}
+                        className={`champion-card ${selectedId === c.id ? "selected" : ""} ${isUsed ? "unavailable" : ""} ${isRecommended ? "is-recommended" : ""} ${isCounter ? "is-counter" : ""}`}
                         onClick={() =>
                           selectChampion(
                             c,
@@ -1353,12 +1793,28 @@ export default function App() {
                           <Portrait champion={c} />
                           {isUsed && (
                             <span
-                              className={`used-overlay ${TURNS[taken].action}`}
+                              className={`used-overlay ${taken >= 0 ? TURNS[taken].action : "locked"}`}
                             >
-                              {TURNS[taken].action === "ban" ? (
+                              {taken < 0 ? (
+                                <Lock size={19} />
+                              ) : TURNS[taken].action === "ban" ? (
                                 <ShieldBan size={21} />
                               ) : (
                                 <Check size={22} />
+                              )}
+                            </span>
+                          )}
+                          {(isRecommended || isCounter) && (
+                            <span
+                              className="grid-mark"
+                              title={
+                                isRecommended ? "추천 후보" : "카운터 후보"
+                              }
+                            >
+                              {isRecommended ? (
+                                <Sparkles size={10} />
+                              ) : (
+                                <Target size={10} />
                               )}
                             </span>
                           )}
@@ -1452,9 +1908,13 @@ export default function App() {
                   <div>
                     <Sparkles size={17} />
                     <h3>
-                      {turn.action === "ban"
-                        ? "밴, 이런 선택은 어때요?"
-                        : "다음 픽, 이런 선택은 어때요?"}
+                      {enemyTurn
+                        ? turn.action === "ban"
+                          ? "상대가 밴할 만한 챔피언"
+                          : "상대가 고를 만한 챔피언"
+                        : turn.action === "ban"
+                          ? "밴, 이런 선택은 어때요?"
+                          : "다음 픽, 이런 선택은 어때요?"}
                     </h3>
                   </div>
                   <span>
@@ -1561,6 +2021,7 @@ export default function App() {
           <TeamPanel
             team="red"
             draft={draft}
+            mine={settings.myTeam === "red"}
             onInspect={inspect}
             onRole={(i, r) => setDraft((d) => changeRole(d, i, r))}
           />
@@ -1633,6 +2094,86 @@ export default function App() {
           </div>
         </Modal>
       )}
+      {toast && (
+        <div className="toast" role="status">
+          {toast}
+        </div>
+      )}
+      {infoModal === "share" && (
+        <Modal
+          title="밴픽 링크"
+          onClose={() => setInfoModal(null)}
+          className="small-modal"
+        >
+          <h2>아래 주소를 복사해 보내세요</h2>
+          <p>이 주소를 열면 같은 밴픽이 그대로 보여요.</p>
+          <input
+            className="share-input"
+            aria-label="밴픽 링크"
+            readOnly
+            value={shareUrl}
+            onFocus={(e) => e.target.select()}
+          />
+        </Modal>
+      )}
+      {infoModal === "records" && (
+        <Modal title="지난 밴픽" onClose={() => setInfoModal(null)}>
+          <h2>지난 밴픽 기록</h2>
+          <p className="modal-lead">
+            완료한 밴픽은 이 브라우저에 최근 20개까지 자동으로 남아요. 열면
+            현재 화면의 밴픽이 그 기록으로 바뀌어요.
+          </p>
+          {records.length ? (
+            <ul className="record-list">
+              {records.map((record) => {
+                const saved = decodeDraft(record.code, champions);
+                if (!saved) return null;
+                return (
+                  <li key={record.code}>
+                    <time>
+                      {new Date(record.savedAt).toLocaleString("ko-KR", {
+                        month: "long",
+                        day: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </time>
+                    <div className="record-teams">
+                      {(["blue", "red"] as Team[]).map((team) => (
+                        <div key={team} className={team}>
+                          {teamSelections(saved, team, "pick").map((p) => (
+                            <Portrait
+                              key={p.championId}
+                              champion={championMap.get(p.championId)!}
+                            />
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                    <div className="record-actions">
+                      <button onClick={() => openRecord(record)}>열기</button>
+                      <button
+                        aria-label="기록 삭제"
+                        onClick={() =>
+                          setRecords((list) =>
+                            list.filter((r) => r !== record),
+                          )
+                        }
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="record-empty">
+              아직 기록이 없어요. 20턴을 모두 마치면 여기에 남아요.
+            </p>
+          )}
+        </Modal>
+      )}
       {infoModal === "guide" && (
         <Modal title="사용 가이드" onClose={() => setInfoModal(null)}>
           <h2>승리할 조합을 만드는 방법</h2>
@@ -1656,6 +2197,10 @@ export default function App() {
               {
                 title: "부담 없이 여러 조합을 실험하세요",
                 text: "되돌리기로 직전 선택을 취소할 수 있어요. 진행 상태는 현재 브라우저에 자동 저장돼요. 다른 기기와 실시간으로 공유하는 멀티플레이 기능은 제공하지 않아요.",
+              },
+              {
+                title: "실전처럼 연습하고 결과를 나누세요",
+                text: "턴 타이머를 켜면 턴마다 30초 제한이 생기고, 시간이 끝나면 골라 둔 챔피언(없으면 추천 1순위)이 자동 확정돼요. 피어리스 다전제를 켜면 이전 세트에서 픽한 챔피언이 다음 세트에서 잠겨요. 링크 복사로 밴픽을 주소 한 줄로 보낼 수 있고, 완료한 밴픽은 ‘지난 밴픽’에 남아요.",
               },
             ].map((step, i) => (
               <div key={step.title}>

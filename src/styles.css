@@ -11,7 +11,7 @@
   font-weight: 400;
   font-size: 13px;
   --lime: #b9ed78;
-  --muted: #737e91;
+  --muted: #788395;
   --border: #242c38;
   --blue: #6faafa;
   --red: #ef8290;
@@ -208,7 +208,7 @@ select option {
   border-radius: 4px;
   color: #b1bbaf;
   font-family: monospace;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.3px;
   display: flex;
   align-items: center;
@@ -292,7 +292,7 @@ select option {
 }
 .hero-eyebrow {
   font-family: monospace;
-  font-size: 9px;
+  font-size: 10.5px;
   letter-spacing: 2px;
   color: #b9d3b6;
   display: flex;
@@ -330,7 +330,7 @@ select option {
   align-items: center;
   gap: 18px;
   margin-top: 18px;
-  font-size: 10px;
+  font-size: 11px;
   color: #b7c3c5;
 }
 .hero-features span {
@@ -364,7 +364,7 @@ select option {
 }
 .hero-label small {
   color: #b8c8c28a;
-  font: 8px monospace;
+  font: 10px monospace;
   letter-spacing: 2px;
   margin-top: 10px;
 }
@@ -393,7 +393,7 @@ select option {
   background: var(--lime);
 }
 .mode-tag {
-  font-size: 9px;
+  font-size: 10.5px;
   color: #8e9bad;
   border: 1px solid #2b3440;
   background: #151c27;
@@ -410,7 +410,7 @@ select option {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 10px;
+  font-size: 11px;
   color: #929eb0;
   padding: 0;
 }
@@ -418,8 +418,8 @@ select option {
   color: var(--lime);
 }
 .save-status {
-  font-size: 9px;
-  color: #6c7e73;
+  font-size: 10.5px;
+  color: #77887f;
   display: flex;
   align-items: center;
   gap: 5px;
@@ -451,7 +451,7 @@ select option {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #5f6b7e;
+  color: #7d8899;
 }
 .phase-step > span {
   width: 22px;
@@ -459,14 +459,14 @@ select option {
   border: 1px solid #303a48;
   background: #18202b;
   border-radius: 50%;
-  font: 9px monospace;
+  font: 10.5px monospace;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .phase-step > strong {
   font-weight: 500;
-  font-size: 10px;
+  font-size: 11px;
   white-space: nowrap;
 }
 .phase-step > svg {
@@ -490,8 +490,8 @@ select option {
   background: #b9ed780d;
 }
 .phase-count {
-  color: #627084;
-  font: 10px monospace;
+  color: #798698;
+  font: 11px monospace;
 }
 .phase-count > b {
   color: #c0cad6;
@@ -499,10 +499,10 @@ select option {
 }
 .phase-count > span {
   font:
-    9px "Noto Sans KR Variable",
+    10.5px "Noto Sans KR Variable",
     sans-serif;
   margin-left: 8px;
-  color: #6f7b8d;
+  color: #798596;
 }
 .draft-layout {
   display: grid;
@@ -557,7 +557,7 @@ select option {
   box-shadow: 0 0 10px rgba(var(--rgb), 0.2);
 }
 .team-en {
-  font: 8px monospace;
+  font: 10px monospace;
   letter-spacing: 1.4px;
   color: var(--team);
 }
@@ -577,7 +577,7 @@ select option {
 .pick-count i {
   font-size: 11px;
   font-style: normal;
-  color: #677387;
+  color: #788396;
   margin-left: 3px;
 }
 .team-status {
@@ -590,8 +590,8 @@ select option {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  color: #68758a;
-  font-size: 10px;
+  color: #798598;
+  font-size: 11px;
 }
 .status-dot {
   display: inline-block;
@@ -635,17 +635,17 @@ select option {
   gap: 5px;
 }
 .empty-copy strong {
-  color: #58667c;
-  font-size: 10px;
+  color: #788498;
+  font-size: 11px;
   font-weight: 400;
 }
 .empty-copy small {
   color: #39475b;
-  font-size: 9px;
+  font-size: 10.5px;
 }
 .slot-number {
   margin-left: auto;
-  font: 9px monospace;
+  font: 10.5px monospace;
   color: #39475b;
 }
 .pick-slot.next-slot {
@@ -657,10 +657,10 @@ select option {
   color: var(--team);
 }
 .next-slot .empty-copy strong {
-  font-size: 9px;
+  font-size: 10.5px;
 }
 .next-slot .empty-copy small {
-  color: #6b8098;
+  color: #70859c;
 }
 .pick-slot.filled {
   padding: 0;
@@ -700,7 +700,7 @@ select option {
   text-overflow: ellipsis;
 }
 .picked-champion small {
-  font-size: 8px;
+  font-size: 10px;
   color: #7d8da3;
   display: flex;
   align-items: center;
@@ -739,14 +739,14 @@ select option {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 9px;
+  font-size: 10.5px;
   color: #7f8c9f;
   margin: 23px 0 10px;
 }
 .ban-title > span:last-child {
   margin-left: auto;
-  color: #56647a;
-  font: 9px monospace;
+  color: #768396;
+  font: 10.5px monospace;
 }
 .ban-slots {
   display: flex;
@@ -764,7 +764,7 @@ select option {
   align-items: center;
   justify-content: center;
   color: #374356;
-  font-size: 10px;
+  font-size: 11px;
 }
 .ban-slot > img {
   width: 100%;
@@ -803,7 +803,7 @@ select option {
   white-space: nowrap;
   color: #eef1f4;
   border-radius: 3px;
-  font-size: 9px;
+  font-size: 10.5px;
   z-index: 3;
 }
 .ban-slot:hover .ban-tooltip {
@@ -817,8 +817,8 @@ select option {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  color: #53627a;
-  font-size: 8px;
+  color: #7a879c;
+  font-size: 10px;
   letter-spacing: -0.2px;
 }
 .draft-center {
@@ -869,13 +869,13 @@ select option {
   letter-spacing: -0.2px;
 }
 .turn-banner > div > span {
-  color: #748196;
-  font-size: 9px;
+  color: #79869a;
+  font-size: 10.5px;
 }
 .turn-label {
   margin-left: auto;
   color: var(--team);
-  font: 8px monospace;
+  font: 10px monospace;
   letter-spacing: 0.8px;
   white-space: nowrap;
 }
@@ -897,14 +897,14 @@ select option {
   padding: 6px 8px;
   border: 1px solid transparent;
   border-radius: 4px;
-  color: #65748c;
+  color: #76849a;
   display: flex;
   gap: 4px;
   align-items: center;
   justify-content: center;
 }
 .role-filters > button > span {
-  font-size: 9px;
+  font-size: 10.5px;
 }
 .role-filters > button:not(:first-child) > span {
   display: none;
@@ -928,7 +928,7 @@ select option {
   border: 1px solid #283241;
   border-radius: 4px;
   padding: 0 9px;
-  color: #5d6b80;
+  color: #7b889b;
 }
 .champion-search input {
   min-width: 0;
@@ -937,11 +937,11 @@ select option {
   background: none;
   border: 0;
   outline: none;
-  font-size: 10px;
+  font-size: 11px;
   padding: 0;
 }
 .champion-search input::placeholder {
-  color: #55637a;
+  color: #7c889c;
 }
 .champion-search button {
   padding: 0;
@@ -956,8 +956,8 @@ select option {
   align-items: center;
   justify-content: space-between;
   margin: 14px 20px 12px;
-  font: 8px monospace;
-  color: #64728a;
+  font: 10px monospace;
+  color: #7b889d;
   letter-spacing: 0.6px;
 }
 .roster-meta b {
@@ -967,10 +967,10 @@ select option {
 }
 .roster-meta > span:last-child {
   font:
-    8px "Noto Sans KR Variable",
+    10px "Noto Sans KR Variable",
     sans-serif;
   letter-spacing: 0;
-  color: #48576e;
+  color: #7a8699;
 }
 .champion-grid {
   display: grid;
@@ -1011,7 +1011,7 @@ select option {
 }
 .champion-card > span {
   display: block;
-  font-size: 9px;
+  font-size: 10.5px;
   line-height: 1.4;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -1090,7 +1090,7 @@ select option {
   flex-shrink: 0;
 }
 .preview-placeholder {
-  color: #536178;
+  color: #7a879a;
   border: 1px dashed #39475c;
   display: flex;
   align-items: center;
@@ -1103,15 +1103,15 @@ select option {
   min-width: 0;
 }
 .selection-preview strong {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .selection-preview > div > span {
-  font-size: 8px;
-  color: #6d7b90;
+  font-size: 10px;
+  color: #788599;
 }
 .selection-preview label {
   display: flex;
@@ -1123,7 +1123,7 @@ select option {
   border: 0;
   background: none;
   color: #a8bc97;
-  font-size: 9px;
+  font-size: 10.5px;
   appearance: none;
   cursor: pointer;
   padding: 0 2px;
@@ -1148,7 +1148,7 @@ select option {
 }
 .confirm-button:disabled {
   background: #252f3c;
-  color: #657187;
+  color: #7c879b;
   opacity: 0.8;
 }
 .confirm-button.ban:not(:disabled) {
@@ -1162,7 +1162,7 @@ select option {
   justify-content: center;
   padding: 75px 12px;
   gap: 10px;
-  color: #607089;
+  color: #78869c;
 }
 .empty-search strong {
   color: #aebacb;
@@ -1170,10 +1170,10 @@ select option {
   font-weight: 500;
 }
 .empty-search p {
-  font-size: 10px;
+  font-size: 11px;
 }
 .empty-search button {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--lime);
   padding: 5px 8px;
   text-decoration: underline;
@@ -1202,7 +1202,7 @@ select option {
   letter-spacing: -0.3px;
 }
 .recommendation-heading > span {
-  font-size: 8px;
+  font-size: 10px;
   color: #9eb889;
   border-radius: 3px;
   border: 1px solid #44543a;
@@ -1251,7 +1251,7 @@ select option {
   min-width: 0;
 }
 .recommendation-category {
-  font-size: 7px;
+  font-size: 9.5px;
   color: var(--lime);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1268,11 +1268,11 @@ select option {
 .recommendation-rank {
   margin-left: auto;
   align-self: flex-start;
-  font: 9px monospace;
-  color: #506045;
+  font: 10.5px monospace;
+  color: #788677;
 }
 .recommendation-card > p {
-  font-size: 9px;
+  font-size: 10.5px;
   color: #96a3b5;
   line-height: 1.9;
   word-break: keep-all;
@@ -1280,8 +1280,8 @@ select option {
   letter-spacing: -0.15px;
 }
 .recommendation-card .second-reason {
-  font-size: 8px;
-  color: #6c7f92;
+  font-size: 10px;
+  color: #718496;
   margin-top: 6px;
   padding-top: 7px;
   border-top: 1px solid #28323c;
@@ -1292,8 +1292,8 @@ select option {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 8px;
-  color: #637387;
+  font-size: 10px;
+  color: #748396;
 }
 .recommendation-bottom svg {
   color: #96b77c;
@@ -1302,8 +1302,8 @@ select option {
   display: flex;
   align-items: flex-start;
   gap: 4px;
-  color: #58677d;
-  font-size: 8px;
+  color: #788598;
+  font-size: 10px;
   line-height: 1.7;
   margin-top: 10px;
   letter-spacing: -0.1px;
@@ -1320,7 +1320,7 @@ select option {
   padding: 18px 0 25px;
   border-bottom: 1px solid #222b38;
   margin-top: 25px;
-  font-size: 10px;
+  font-size: 11px;
   color: #74849a;
 }
 .bottom-guide > span {
@@ -1340,7 +1340,7 @@ select option {
   align-items: center;
   gap: 8px;
   color: #87967c;
-  font-size: 9px;
+  font-size: 10.5px;
   padding: 0;
   white-space: nowrap;
 }
@@ -1355,8 +1355,8 @@ select option {
   align-items: center;
   justify-content: space-between;
   gap: 15px;
-  color: #526178;
-  font-size: 8px;
+  color: #7a879a;
+  font-size: 10px;
 }
 .site-footer > div {
   display: flex;
@@ -1374,14 +1374,14 @@ select option {
 }
 .site-footer > p {
   margin-left: auto;
-  font-size: 8px;
+  font-size: 10px;
 }
 .site-footer > button {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 8px;
-  color: #738197;
+  font-size: 10px;
+  color: #78869b;
 }
 .site-footer > button:hover {
   color: var(--lime);
@@ -1417,7 +1417,7 @@ select option {
   margin-bottom: 23px;
 }
 .eyebrow {
-  font: 9px monospace;
+  font: 10.5px monospace;
   color: #8ca17e;
   letter-spacing: 1.4px;
 }
@@ -1485,14 +1485,14 @@ select option {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--lime);
   margin: 16px 20px 0 0;
 }
 .source-note {
-  font-size: 9px;
+  font-size: 10.5px;
   line-height: 1.9;
-  color: #6e8097;
+  color: #73859b;
   word-break: keep-all;
   margin-top: 20px;
 }
@@ -1576,7 +1576,7 @@ select option {
   margin-top: 6px;
 }
 .report-side {
-  font-size: 10px;
+  font-size: 11px;
 }
 .report-side.blue {
   color: var(--blue);
@@ -1611,7 +1611,7 @@ select option {
   border-color: var(--lime);
 }
 .opponent-label {
-  font-size: 10px;
+  font-size: 11px;
   color: #9aacc2;
   display: flex;
   align-items: center;
@@ -1619,8 +1619,8 @@ select option {
   margin: 3px 0 12px;
 }
 .opponent-label span {
-  color: #4e6078;
-  font: 9px monospace;
+  color: #77869a;
+  font: 10.5px monospace;
 }
 .opponent-list {
   display: flex;
@@ -1634,7 +1634,7 @@ select option {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 10px;
+  font-size: 11px;
   color: #93a3b9;
 }
 .opponent-list > button img {
@@ -1657,13 +1657,13 @@ select option {
   flex-wrap: wrap;
 }
 .matchup-heading small {
-  font: 9px monospace;
-  color: #5d6c80;
+  font: 10.5px monospace;
+  color: #758395;
 }
 .guide-type {
   margin-left: auto;
   color: #7c8f73;
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 400;
 }
 .matchup-insight {
@@ -1727,7 +1727,7 @@ select option {
   align-items: center;
   gap: 8px;
   cursor: pointer;
-  font-size: 10px;
+  font-size: 11px;
   color: #9eafc6;
   list-style: none;
   padding: 13px 0;
@@ -1770,7 +1770,7 @@ select option {
   margin: 3px 0 7px;
 }
 .skill-row p {
-  font-size: 10px;
+  font-size: 11px;
   color: #8496b0;
   line-height: 2;
   word-break: keep-all;
@@ -1786,7 +1786,7 @@ select option {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--lime);
 }
 .general-notice {
@@ -1817,7 +1817,7 @@ select option {
 }
 .no-opponent p {
   font-size: 11px;
-  color: #70829b;
+  color: #75879f;
 }
 .completion {
   border: 1px solid #b9ed7833;
@@ -1841,7 +1841,7 @@ select option {
   margin: 0 auto 18px;
 }
 .completion > .eyebrow {
-  font-size: 8px;
+  font-size: 10px;
   letter-spacing: 1px;
 }
 .completion > h2 {
@@ -1850,7 +1850,7 @@ select option {
   margin-top: 11px;
 }
 .completion > p {
-  font-size: 10px;
+  font-size: 11px;
   color: #8494aa;
   line-height: 2;
   margin-top: 10px;
@@ -1880,7 +1880,7 @@ select option {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--team);
   font-weight: 500;
 }
@@ -1902,7 +1902,7 @@ select option {
   transform: translateY(-2px);
 }
 .composition-reports p {
-  font-size: 10px;
+  font-size: 11px;
   line-height: 2;
   color: #8c9db3;
   word-break: keep-all;
@@ -1955,10 +1955,10 @@ select option {
     padding: 15px;
   }
   .recommendation-card > p {
-    font-size: 10px;
+    font-size: 11px;
   }
   .recommendation-category {
-    font-size: 8px;
+    font-size: 10px;
   }
 }
 @media (max-width: 1190px) {
@@ -1985,10 +1985,10 @@ select option {
     height: 72px;
   }
   .empty-copy strong {
-    font-size: 9px;
+    font-size: 10.5px;
   }
   .next-slot .empty-copy strong {
-    font-size: 8px;
+    font-size: 10px;
   }
   .empty-role {
     width: 27px;
@@ -1997,7 +1997,7 @@ select option {
     width: 21px;
   }
   .slot-number {
-    font-size: 8px;
+    font-size: 10px;
   }
   .picked-champion {
     gap: 7px;
@@ -2010,11 +2010,11 @@ select option {
     max-width: 88px;
   }
   .team-footer {
-    font-size: 7px;
+    font-size: 9.5px;
     gap: 3px;
   }
   .team-en {
-    font-size: 7px;
+    font-size: 9.5px;
   }
   .team-heading h2 {
     font-size: 16px;
@@ -2057,16 +2057,16 @@ select option {
     padding: 12px 13px;
   }
   .selection-preview strong {
-    font-size: 9px;
+    font-size: 10.5px;
   }
   .selection-preview > div > span {
-    font-size: 7px;
+    font-size: 9.5px;
   }
   .confirm-button {
     padding: 11px 12px;
     min-width: 94px;
     gap: 9px;
-    font-size: 10px;
+    font-size: 11px;
   }
   .recommendation-card {
     padding: 10px 9px;
@@ -2079,26 +2079,26 @@ select option {
     gap: 6px;
   }
   .recommendation-card-top strong {
-    font-size: 10px;
+    font-size: 11px;
     max-width: 66px;
   }
   .recommendation-category {
-    font-size: 6px;
+    font-size: 9px;
   }
   .recommendation-rank {
-    font-size: 8px;
+    font-size: 10px;
   }
   .recommendation-card > p {
-    font-size: 8px;
+    font-size: 10px;
   }
   .recommendation-heading h3 {
     font-size: 11px;
   }
   .bottom-guide > span {
-    font-size: 9px;
+    font-size: 10.5px;
   }
   .bottom-guide > button {
-    font-size: 8px;
+    font-size: 10px;
   }
   .site-footer > div > span:last-child {
     display: none;
@@ -2134,19 +2134,19 @@ select option {
     width: 22px;
   }
   .empty-copy strong {
-    font-size: 8px;
+    font-size: 10px;
   }
   .next-slot .empty-copy strong {
-    font-size: 7px;
+    font-size: 9.5px;
   }
   .empty-copy small {
-    font-size: 8px;
+    font-size: 10px;
   }
   .ban-slots {
     gap: 3px;
   }
   .team-footer span {
-    font-size: 6px;
+    font-size: 9px;
   }
   .team-footer svg {
     width: 10px;
@@ -2155,17 +2155,17 @@ select option {
     width: 42px;
   }
   .picked-champion strong {
-    font-size: 10px;
+    font-size: 11px;
     max-width: 78px;
   }
   .picked-champion small {
-    font-size: 7px;
+    font-size: 9.5px;
   }
   .turn-banner strong {
     font-size: 11px;
   }
   .turn-banner > div > span {
-    font-size: 8px;
+    font-size: 10px;
   }
   .champion-search {
     width: 100px;
@@ -2173,7 +2173,7 @@ select option {
     gap: 4px;
   }
   .champion-search input {
-    font-size: 9px;
+    font-size: 10.5px;
   }
   .role-filters > button {
     min-width: 25px;
@@ -2186,7 +2186,7 @@ select option {
     display: none;
   }
   .selection-preview strong {
-    font-size: 8px;
+    font-size: 10px;
   }
   .selection-preview {
     gap: 6px;
@@ -2201,7 +2201,7 @@ select option {
   }
   .confirm-button {
     min-width: 80px;
-    font-size: 9px;
+    font-size: 10.5px;
     gap: 8px;
     padding-inline: 10px;
   }
@@ -2219,21 +2219,21 @@ select option {
     height: 25px;
   }
   .recommendation-card-top strong {
-    font-size: 9px;
+    font-size: 10.5px;
     max-width: 55px;
   }
   .recommendation-rank {
     display: none;
   }
   .recommendation-category {
-    font-size: 6px;
+    font-size: 9px;
   }
   .recommendation-card > p {
-    font-size: 8px;
+    font-size: 10px;
     line-height: 1.9;
   }
   .recommendation-bottom {
-    font-size: 7px;
+    font-size: 9.5px;
   }
   .hero-label > span {
     font-size: 19px;
@@ -2271,13 +2271,13 @@ select option {
   }
   .header-inner nav {
     gap: 18px;
-    font-size: 10px;
+    font-size: 11px;
   }
   .header-right {
     gap: 12px;
   }
   .version-tag {
-    font-size: 8px;
+    font-size: 10px;
     padding: 4px 6px;
   }
   .page-container {
@@ -2294,11 +2294,11 @@ select option {
     letter-spacing: -1.5px;
   }
   .hero-eyebrow {
-    font-size: 8px;
+    font-size: 10px;
     letter-spacing: 1.3px;
   }
   .hero p {
-    font-size: 10px;
+    font-size: 11px;
     max-width: 300px;
   }
   .hero-art {
@@ -2316,10 +2316,10 @@ select option {
     font-size: 17px;
   }
   .hero-label small {
-    font-size: 6px;
+    font-size: 9px;
   }
   .hero-features {
-    font-size: 9px;
+    font-size: 10.5px;
     gap: 15px;
     margin-top: 16px;
   }
@@ -2330,7 +2330,7 @@ select option {
     font-size: 14px;
   }
   .mode-tag {
-    font-size: 8px;
+    font-size: 10px;
     padding: 4px 5px;
     margin-left: 0;
   }
@@ -2344,7 +2344,7 @@ select option {
     display: none;
   }
   .workspace-actions > button {
-    font-size: 9px;
+    font-size: 10.5px;
     gap: 4px;
   }
   .phase-bar {
@@ -2356,12 +2356,12 @@ select option {
     gap: 12px;
   }
   .phase-step > strong {
-    font-size: 9px;
+    font-size: 10.5px;
   }
   .phase-step > span {
     height: 20px;
     width: 20px;
-    font-size: 8px;
+    font-size: 10px;
   }
   .phase-step > svg {
     margin-left: 4px;
@@ -2371,7 +2371,7 @@ select option {
     gap: 6px;
   }
   .phase-count {
-    font-size: 9px;
+    font-size: 10.5px;
     white-space: nowrap;
   }
   .phase-count > span {
@@ -2396,7 +2396,7 @@ select option {
     padding: 0 1px;
   }
   .team-en {
-    font-size: 7px;
+    font-size: 9.5px;
   }
   .team-heading h2 {
     font-size: 15px;
@@ -2413,12 +2413,12 @@ select option {
     align-self: auto;
   }
   .pick-count i {
-    font-size: 9px;
+    font-size: 10.5px;
   }
   .team-status {
     margin: 11px 0;
     height: 25px;
-    font-size: 9px;
+    font-size: 10.5px;
   }
   .team-picks {
     gap: 6px;
@@ -2438,17 +2438,17 @@ select option {
     gap: 3px;
   }
   .empty-copy strong {
-    font-size: 9px;
+    font-size: 10.5px;
   }
   .next-slot .empty-copy strong {
-    font-size: 9px;
+    font-size: 10.5px;
   }
   .empty-copy small {
-    font-size: 7px;
+    font-size: 9.5px;
   }
   .slot-number {
     display: block;
-    font-size: 7px;
+    font-size: 9.5px;
   }
   .picked-champion > img {
     width: 41px;
@@ -2465,7 +2465,7 @@ select option {
     max-width: 135px;
   }
   .picked-champion small {
-    font-size: 7px;
+    font-size: 9.5px;
   }
   .slot-role {
     top: 9px;
@@ -2483,7 +2483,7 @@ select option {
   .ban-title {
     margin-top: 13px;
     margin-bottom: 7px;
-    font-size: 8px;
+    font-size: 10px;
   }
   .ban-title > svg {
     width: 11px;
@@ -2500,7 +2500,7 @@ select option {
     padding-top: 9px;
   }
   .team-footer span {
-    font-size: 8px;
+    font-size: 10px;
   }
   .champion-toolbar {
     padding: 16px 18px 0;
@@ -2512,7 +2512,7 @@ select option {
   }
   .role-filters > button:first-child > span {
     display: inline;
-    font-size: 10px;
+    font-size: 11px;
   }
   .champion-search {
     width: 170px;
@@ -2521,7 +2521,7 @@ select option {
     gap: 7px;
   }
   .champion-search input {
-    font-size: 10px;
+    font-size: 11px;
   }
   .turn-banner {
     height: 67px;
@@ -2531,11 +2531,11 @@ select option {
     font-size: 12px;
   }
   .turn-banner > div > span {
-    font-size: 9px;
+    font-size: 10.5px;
   }
   .turn-label {
     display: block;
-    font-size: 8px;
+    font-size: 10px;
   }
   .champion-grid {
     grid-template-columns: repeat(8, minmax(0, 1fr));
@@ -2546,7 +2546,7 @@ select option {
     margin-right: 12px;
   }
   .champion-card > span {
-    font-size: 9px;
+    font-size: 10.5px;
   }
   .roster-meta {
     margin-left: 18px;
@@ -2568,10 +2568,10 @@ select option {
   }
   .selection-preview > div > span {
     display: block;
-    font-size: 9px;
+    font-size: 10.5px;
   }
   .selection-preview select {
-    font-size: 10px;
+    font-size: 11px;
   }
   .confirm-button {
     padding: 12px 19px;
@@ -2583,7 +2583,7 @@ select option {
     font-size: 13px;
   }
   .recommendation-heading > span {
-    font-size: 9px;
+    font-size: 10.5px;
   }
   .recommendation-cards {
     gap: 10px;
@@ -2603,21 +2603,21 @@ select option {
     max-width: 105px;
   }
   .recommendation-category {
-    font-size: 8px;
+    font-size: 10px;
   }
   .recommendation-rank {
     display: block;
-    font-size: 9px;
+    font-size: 10.5px;
   }
   .recommendation-card > p {
-    font-size: 10px;
+    font-size: 11px;
     line-height: 1.9;
   }
   .recommendation-bottom {
-    font-size: 8px;
+    font-size: 10px;
   }
   .recommendation-note {
-    font-size: 8px;
+    font-size: 10px;
   }
   .bottom-guide {
     margin-top: 22px;
@@ -2627,12 +2627,12 @@ select option {
     padding-top: 0;
   }
   .bottom-guide > span {
-    font-size: 10px;
+    font-size: 11px;
     flex-wrap: wrap;
     gap: 4px;
   }
   .bottom-guide > button {
-    font-size: 9px;
+    font-size: 10.5px;
   }
   .site-footer {
     padding: 22px 16px;
@@ -2663,7 +2663,7 @@ select option {
     gap: 18px;
   }
   .header-inner nav {
-    font-size: 9px;
+    font-size: 10.5px;
     gap: 12px;
   }
   .header-inner nav > button {
@@ -2673,7 +2673,7 @@ select option {
     gap: 8px;
   }
   .version-tag {
-    font-size: 7px;
+    font-size: 9.5px;
     letter-spacing: 0;
   }
   .version-tag > span {
@@ -2699,7 +2699,7 @@ select option {
     padding: 24px 21px;
   }
   .hero-eyebrow {
-    font-size: 7px;
+    font-size: 9.5px;
     letter-spacing: 1px;
   }
   .hero h1 {
@@ -2708,7 +2708,7 @@ select option {
     margin-top: 13px;
   }
   .hero p {
-    font-size: 9px;
+    font-size: 10.5px;
     color: #a8b7c2;
     margin-top: 10px;
     max-width: 235px;
@@ -2727,7 +2727,7 @@ select option {
     display: none;
   }
   .hero-features {
-    font-size: 8px;
+    font-size: 10px;
     gap: 12px;
     margin-top: 16px;
   }
@@ -2755,14 +2755,14 @@ select option {
     gap: 6px;
   }
   .mode-tag {
-    font-size: 6px;
+    font-size: 9px;
     padding: 3px 4px;
   }
   .workspace-actions {
     gap: 10px;
   }
   .workspace-actions > button {
-    font-size: 8px;
+    font-size: 10px;
     gap: 4px;
   }
   .workspace-actions > button svg {
@@ -2784,17 +2784,17 @@ select option {
   .phase-step > span {
     height: 17px;
     width: 17px;
-    font-size: 7px;
+    font-size: 9.5px;
   }
   .phase-step > strong {
-    font-size: 8px;
+    font-size: 10px;
   }
   .phase-step > svg {
     width: 9px;
     margin-left: 1px;
   }
   .phase-count {
-    font-size: 8px;
+    font-size: 10px;
   }
   .draft-layout {
     gap: 12px;
@@ -2803,7 +2803,7 @@ select option {
     padding: 12px 9px 9px;
   }
   .team-en {
-    font-size: 6px;
+    font-size: 9px;
     letter-spacing: 0.6px;
   }
   .team-heading {
@@ -2820,7 +2820,7 @@ select option {
     font-size: 13px;
   }
   .pick-count i {
-    font-size: 8px;
+    font-size: 10px;
   }
   .pick-slot {
     height: 47px;
@@ -2834,16 +2834,16 @@ select option {
     width: 17px;
   }
   .empty-copy strong {
-    font-size: 8px;
+    font-size: 10px;
   }
   .next-slot .empty-copy strong {
-    font-size: 7px;
+    font-size: 9.5px;
   }
   .empty-copy small {
-    font-size: 6px;
+    font-size: 9px;
   }
   .slot-number {
-    font-size: 6px;
+    font-size: 9px;
   }
   .picked-champion {
     gap: 6px;
@@ -2852,11 +2852,11 @@ select option {
     width: 35px;
   }
   .picked-champion strong {
-    font-size: 9px;
+    font-size: 10.5px;
     max-width: 80px;
   }
   .picked-champion small {
-    font-size: 6px;
+    font-size: 9px;
   }
   .slot-role {
     padding: 2px;
@@ -2871,7 +2871,7 @@ select option {
     width: 7px;
   }
   .team-footer span {
-    font-size: 6px;
+    font-size: 9px;
     letter-spacing: -0.2px;
   }
   .team-footer svg {
@@ -2881,17 +2881,17 @@ select option {
     gap: 4px;
   }
   .ban-title {
-    font-size: 7px;
+    font-size: 9.5px;
     gap: 4px;
   }
   .ban-title > span:last-child {
-    font-size: 7px;
+    font-size: 9.5px;
   }
   .ban-slot {
     aspect-ratio: 1.15;
   }
   .team-status {
-    font-size: 8px;
+    font-size: 10px;
   }
   .champion-toolbar {
     padding: 14px 12px 0;
@@ -2918,7 +2918,7 @@ select option {
     gap: 5px;
   }
   .champion-search input {
-    font-size: 9px;
+    font-size: 10.5px;
   }
   .turn-banner {
     padding-inline: 13px;
@@ -2933,18 +2933,18 @@ select option {
     font-size: 11px;
   }
   .turn-banner > div > span {
-    font-size: 7px;
+    font-size: 9.5px;
   }
   .turn-label {
-    font-size: 6px;
+    font-size: 9px;
     letter-spacing: 0.1px;
   }
   .roster-meta {
     margin: 13px 13px 11px;
-    font-size: 7px;
+    font-size: 9.5px;
   }
   .roster-meta > span:last-child {
-    font-size: 7px;
+    font-size: 9.5px;
   }
   .champion-grid {
     grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -2956,7 +2956,7 @@ select option {
     padding-right: 5px;
   }
   .champion-card > span {
-    font-size: 8px;
+    font-size: 10px;
     margin-top: 5px;
   }
   .champion-image {
@@ -2970,10 +2970,10 @@ select option {
     gap: 8px;
   }
   .selection-preview strong {
-    font-size: 9px;
+    font-size: 10.5px;
   }
   .selection-preview > div > span {
-    font-size: 7px;
+    font-size: 9.5px;
   }
   .selection-preview > img,
   .preview-placeholder {
@@ -2983,7 +2983,7 @@ select option {
   .confirm-button {
     min-width: 90px;
     padding: 11px 12px;
-    font-size: 10px;
+    font-size: 11px;
     gap: 12px;
   }
   .recommendation-heading {
@@ -3000,7 +3000,7 @@ select option {
     width: 15px;
   }
   .recommendation-heading > span {
-    font-size: 7px;
+    font-size: 9.5px;
     padding: 3px 5px;
   }
   .recommendation-cards {
@@ -3017,33 +3017,33 @@ select option {
     width: 29px;
   }
   .recommendation-card-top strong {
-    font-size: 10px;
+    font-size: 11px;
     max-width: 65px;
   }
   .recommendation-category {
-    font-size: 6px;
+    font-size: 9px;
   }
   .recommendation-rank {
     display: none;
   }
   .recommendation-card > p {
-    font-size: 8px;
+    font-size: 10px;
     line-height: 2;
     word-break: normal;
   }
   .recommendation-bottom {
-    font-size: 7px;
+    font-size: 9.5px;
     padding-top: 10px;
   }
   .recommendation-card .second-reason {
-    font-size: 7px;
+    font-size: 9.5px;
   }
   .recommendation-note {
-    font-size: 7px;
+    font-size: 9.5px;
     gap: 3px;
   }
   .bottom-guide > span {
-    font-size: 9px;
+    font-size: 10.5px;
   }
   .modal-backdrop {
     padding: 16px 12px;
@@ -3069,7 +3069,7 @@ select option {
     font-size: 12px;
   }
   .guide-steps p {
-    font-size: 10px;
+    font-size: 11px;
   }
   .report-hero h2 {
     font-size: 24px;
@@ -3082,22 +3082,22 @@ select option {
     font-size: 12px;
   }
   .guide-type {
-    font-size: 7px;
+    font-size: 9.5px;
   }
   .matchup-insight p {
-    font-size: 10px;
+    font-size: 11px;
   }
   .tip p {
-    font-size: 10px;
+    font-size: 11px;
   }
   .external-links {
     gap: 12px;
   }
   .external-links > a {
-    font-size: 9px;
+    font-size: 10.5px;
   }
   .source-note {
-    font-size: 8px;
+    font-size: 10px;
   }
   .composition-reports {
     grid-template-columns: 1fr;
@@ -3106,7 +3106,7 @@ select option {
     font-size: 18px;
   }
   .completion > p {
-    font-size: 9px;
+    font-size: 10.5px;
   }
   .completion {
     padding: 28px 16px;
@@ -3119,7 +3119,7 @@ select option {
   }
   .primary-button,
   .secondary-button {
-    font-size: 10px;
+    font-size: 11px;
     padding: 10px 12px;
   }
 }
@@ -3188,13 +3188,13 @@ select option {
   color: #dbe5f1;
 }
 .counter-list small {
-  font-size: 9px;
+  font-size: 10.5px;
   font-weight: 400;
   color: #7f91a8;
 }
 .counter-list p {
   margin: 3px 0 0;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.7;
   color: #9eafc6;
   word-break: keep-all;
@@ -3223,7 +3223,7 @@ select option {
   flex-direction: column;
   align-items: center;
   gap: 5px;
-  font-size: 10px;
+  font-size: 11px;
   color: #c2cfde;
   text-align: center;
   word-break: keep-all;
@@ -3284,15 +3284,15 @@ select option {
   color: #dbe5f1;
 }
 .counter-chip small {
-  font-size: 9px;
+  font-size: 10.5px;
   font-weight: 400;
-  color: #b9674a;
+  color: #bc735a;
 }
 .counter-chip em {
   display: block;
   margin-top: 2px;
   font-style: normal;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.6;
   color: #9eafc6;
   word-break: keep-all;
@@ -3318,8 +3318,8 @@ select option {
 
 /* 완료 화면 조합 분석 */
 .completion > p.composition-note {
-  font-size: 9px;
-  color: #6e8097;
+  font-size: 10.5px;
+  color: #73859b;
   margin-top: 8px;
 }
 .composition-analysis {
@@ -3328,7 +3328,7 @@ select option {
   border-top: 1px solid #2a3748;
 }
 .composition-analysis h4 {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   color: #b8c9df;
 }
@@ -3349,7 +3349,7 @@ select option {
   display: flex;
   justify-content: space-between;
   margin-top: 5px;
-  font-size: 9px;
+  font-size: 10.5px;
 }
 .damage-legend span:first-child {
   color: #d9955f;
@@ -3365,7 +3365,7 @@ select option {
 .composition-analysis dl > div {
   display: flex;
   gap: 10px;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.7;
 }
 .composition-analysis dt {
@@ -3388,7 +3388,7 @@ select option {
   display: flex;
   align-items: flex-start;
   gap: 7px;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.7;
   color: #9eafc6;
   word-break: keep-all;
@@ -3414,14 +3414,14 @@ select option {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   color: #b8c9df;
 }
 .live-composition h3 small {
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 400;
-  color: #53627a;
+  color: #7a879c;
 }
 .live-stats {
   list-style: none;
@@ -3436,7 +3436,7 @@ select option {
   border-radius: 4px;
   background: #151e29;
   padding: 3px 7px;
-  font-size: 9px;
+  font-size: 10.5px;
   color: #8c9db3;
   white-space: nowrap;
 }
@@ -3453,9 +3453,9 @@ select option {
 }
 .live-hint {
   margin-top: 10px;
-  font-size: 9px;
+  font-size: 10.5px;
   line-height: 1.7;
-  color: #6e8097;
+  color: #73859b;
   word-break: keep-all;
 }
 .live-notes {
@@ -3469,7 +3469,7 @@ select option {
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  font-size: 9px;
+  font-size: 10.5px;
   line-height: 1.7;
   color: #9eafc6;
   word-break: keep-all;
@@ -3494,11 +3494,11 @@ select option {
   text-overflow: ellipsis;
 }
 .pick-tags {
-  font-size: 9px;
+  font-size: 10.5px;
   color: #9eafc6;
 }
 .pick-key {
-  font-size: 9px;
+  font-size: 10.5px;
   color: var(--team);
   opacity: 0.85;
 }
@@ -3518,7 +3518,7 @@ select option {
   gap: 7px;
 }
 .live-synergies li {
-  font-size: 9px;
+  font-size: 10.5px;
   line-height: 1.7;
   color: #8c9db3;
   word-break: keep-all;
@@ -3555,7 +3555,7 @@ select option {
     padding: 20px 16px 15px;
   }
   .team-en {
-    font-size: 10px;
+    font-size: 11px;
   }
   .team-heading h2 {
     font-size: 21px;
@@ -3642,7 +3642,7 @@ select option {
     left: -2px;
     right: -2px;
     text-align: center;
-    font-size: 10px;
+    font-size: 11px;
     color: #8c9db3;
     white-space: nowrap;
     overflow: hidden;
@@ -3718,7 +3718,7 @@ select option {
   opacity: 0.8;
 }
 .recommendation-card > p.card-risk {
-  font-size: 8px;
+  font-size: 10px;
   color: #b89886;
   margin-top: 6px;
   padding-top: 7px;
@@ -3742,7 +3742,7 @@ select option {
 }
 .card-traits i {
   font-style: normal;
-  font-size: 8px;
+  font-size: 10px;
   color: #9eafc6;
   border: 1px solid #2c3848;
   background: #151e29;
@@ -3756,7 +3756,7 @@ select option {
   border-color: rgba(230, 195, 106, 0.35);
 }
 .card-line {
-  font-size: 8px;
+  font-size: 10px;
   line-height: 1.8;
   color: #8c9db3;
   word-break: keep-all;
@@ -3773,7 +3773,7 @@ select option {
   margin-top: 12px;
 }
 .more-candidates h4 {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   color: #9eafc6;
 }
@@ -3824,13 +3824,13 @@ select option {
   gap: 6px;
 }
 .more-candidates strong small {
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 400;
   color: var(--lime);
 }
 .more-candidates em {
   font-style: normal;
-  font-size: 9px;
+  font-size: 10.5px;
   line-height: 1.7;
   color: #8c9db3;
   word-break: keep-all;
@@ -3859,7 +3859,7 @@ select option {
 .profile-card h4 .timing,
 .team-brief h4 .timing {
   margin-left: auto;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 400;
   border: 1px solid rgba(230, 195, 106, 0.35);
   border-radius: 3px;
@@ -3871,7 +3871,7 @@ select option {
 }
 .profile-card .card-traits i,
 .team-brief .card-traits i {
-  font-size: 10px;
+  font-size: 11px;
   padding: 3px 7px;
 }
 .profile-card dl {
@@ -3998,7 +3998,7 @@ select option {
   .recommendation-card .second-reason,
   .recommendation-card > p.card-risk,
   .card-line {
-    font-size: 10px;
+    font-size: 11px;
   }
   .card-traits i {
     font-size: 9.5px;
@@ -4007,7 +4007,7 @@ select option {
     font-size: 13px;
   }
   .recommendation-category {
-    font-size: 9px;
+    font-size: 10.5px;
   }
   .recommendation-bottom {
     font-size: 9.5px;
@@ -4040,4 +4040,569 @@ select option {
 .counter-block + .opponent-label,
 .profile-card + .opponent-label {
   margin-top: 24px;
+}
+
+/* 20턴 진행 막대 */
+.turn-track {
+  list-style: none;
+  margin: -8px 0 12px;
+  padding: 10px 12px;
+  display: flex;
+  gap: 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #0f151e;
+  overflow-x: auto;
+  justify-content: safe center;
+}
+.turn-track li {
+  --team: var(--blue);
+  flex: 1 0 30px;
+  max-width: 46px;
+  height: 34px;
+  border-radius: 5px;
+  border: 1px solid color-mix(in srgb, var(--team) 28%, transparent);
+  border-bottom: 3px solid color-mix(in srgb, var(--team) 60%, transparent);
+  background: color-mix(in srgb, var(--team) 6%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: color-mix(in srgb, var(--team) 70%, #9aa7b8);
+  font-size: 11px;
+  overflow: hidden;
+  position: relative;
+}
+.turn-track li.red {
+  --team: var(--red);
+}
+.turn-track li.phase-start {
+  margin-left: 12px;
+}
+.turn-track li.pick {
+  border-style: solid;
+  font-weight: 600;
+}
+.turn-track li.ban {
+  border-top-style: dashed;
+  border-left-style: dashed;
+  border-right-style: dashed;
+}
+.turn-track li img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: lock-in 0.35s ease-out;
+}
+.turn-track li.ban.done img {
+  filter: grayscale(0.85) brightness(0.7);
+}
+.turn-track li.current {
+  border-color: var(--lime);
+  border-bottom-color: var(--lime);
+  color: var(--lime);
+  background: #b9ed7814;
+  animation: current-pulse 1.4s ease-in-out infinite;
+}
+@keyframes current-pulse {
+  50% {
+    box-shadow: 0 0 0 3px #b9ed7826;
+  }
+}
+@keyframes lock-in {
+  from {
+    transform: scale(1.35);
+    filter: brightness(1.8);
+    opacity: 0.3;
+  }
+}
+
+/* 연습 설정 줄 */
+.option-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.option-bar > button,
+.option-segment {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 11px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: #111822;
+  color: #a9b6c7;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.option-bar > button:hover:not(:disabled) {
+  border-color: #3c4a5c;
+  color: #e7eaf0;
+}
+.option-bar > button:disabled {
+  opacity: 0.45;
+}
+.option-bar > button.on {
+  border-color: #b9ed7870;
+  background: #b9ed7814;
+  color: var(--lime);
+}
+.option-bar > button b {
+  font: 11px monospace;
+  padding: 1px 6px;
+  border-radius: 9px;
+  background: #b9ed7822;
+  color: var(--lime);
+}
+.option-segment {
+  padding: 0 4px 0 11px;
+  gap: 3px;
+}
+.option-segment > span {
+  margin-right: 5px;
+  color: #8e9bae;
+}
+.option-segment > button {
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 5px;
+  color: #a9b6c7;
+  font-size: 12px;
+}
+.option-segment > button.on {
+  background: #263140;
+  color: #fff;
+}
+.option-segment > button.on.blue {
+  background: #6faafa30;
+  color: var(--blue);
+}
+.option-segment > button.on.red {
+  background: #ef829030;
+  color: var(--red);
+}
+.option-spacer {
+  flex: 1;
+}
+.compact-toggle {
+  display: none !important;
+}
+.mine-badge {
+  margin-left: 7px;
+  padding: 2px 7px;
+  border-radius: 9px;
+  background: rgba(var(--rgb), 0.18);
+  color: var(--team);
+  font-size: 11px;
+  font-weight: 600;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+/* 피어리스 시리즈 */
+.series-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 9px 13px;
+  border: 1px solid #b9ed7833;
+  border-radius: 8px;
+  background: #b9ed780a;
+  color: #a9b6c7;
+  font-size: 12px;
+}
+.series-strip > strong {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--lime);
+  font-weight: 600;
+}
+.series-locked {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  flex: 1;
+}
+.series-locked img {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  filter: grayscale(0.8);
+  opacity: 0.8;
+}
+.series-strip > button {
+  margin-left: auto;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: #a9b6c7;
+  font-size: 12px;
+}
+.series-strip > button:hover {
+  color: #fff;
+  border-color: #3c4a5c;
+}
+.used-overlay.locked {
+  color: #b9ed78;
+}
+
+/* 타이머 */
+.turn-banner {
+  position: relative;
+}
+.turn-timer {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #c5d0de;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.turn-timer b {
+  font: 600 22px monospace;
+  color: #fff;
+  min-width: 2ch;
+  text-align: right;
+}
+.turn-timer.low,
+.turn-timer.low b {
+  color: #ff8f8f;
+}
+.turn-timer.low b {
+  animation: timer-blink 1s steps(2) infinite;
+}
+@keyframes timer-blink {
+  50% {
+    opacity: 0.45;
+  }
+}
+.timer-line {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--team);
+  transition: width 1s linear;
+}
+
+/* 격자 표시 */
+.grid-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.grid-legend i {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-style: normal;
+  margin-right: 4px;
+}
+.grid-legend i.rec {
+  color: var(--lime);
+}
+.grid-legend i.counter {
+  color: #f0c36b;
+}
+.grid-legend kbd {
+  font: 10.5px monospace;
+  padding: 1px 5px;
+  border: 1px solid #334052;
+  border-radius: 4px;
+  color: #c5d0de;
+  background: #171f2b;
+}
+.champion-image {
+  position: relative;
+}
+.grid-mark {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f0c36b;
+  color: #231a05;
+  box-shadow: 0 0 0 2px #0b1017;
+}
+.champion-card.is-recommended .grid-mark {
+  background: var(--lime);
+  color: #152211;
+}
+.champion-card.is-counter:not(.selected) .champion-image {
+  box-shadow: 0 0 0 1.5px #f0c36b99;
+}
+.champion-card.is-recommended:not(.selected) .champion-image {
+  box-shadow: 0 0 0 1.5px #b9ed7899;
+}
+
+/* 밴·픽 확정 연출 */
+.pick-slot.filled .picked-champion img,
+.ban-slot.filled > img {
+  animation: lock-in 0.4s ease-out;
+}
+.pick-slot.next-slot,
+.ban-slot.next-ban {
+  animation: slot-pulse 1.5s ease-in-out infinite;
+}
+@keyframes slot-pulse {
+  50% {
+    box-shadow: 0 0 0 3px rgba(var(--rgb), 0.22);
+  }
+}
+
+/* 완료 화면 */
+.completion-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 4px;
+  color: #a9b6c7;
+  font-size: 12px;
+}
+.completion-actions > button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid #334052;
+  border-radius: 7px;
+  background: #171f2b;
+  color: #dbe5f1;
+  font-size: 12.5px;
+}
+.completion-actions > button:hover {
+  border-color: var(--lime);
+  color: var(--lime);
+}
+.completion-actions > button.primary {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: #152211;
+  font-weight: 600;
+}
+.completion-actions > button.primary:hover {
+  color: #152211;
+  filter: brightness(1.08);
+}
+.composition-compare {
+  width: 100%;
+  max-width: 620px;
+  margin: 18px auto 6px;
+  padding: 14px 18px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: #0f151e;
+  text-align: center;
+}
+.composition-compare h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #c5d0de;
+}
+.composition-compare h3 .blue {
+  color: var(--blue);
+}
+.composition-compare h3 .red {
+  color: var(--red);
+}
+.compare-row {
+  display: grid;
+  grid-template-columns: 44px 1fr 96px 1fr 44px;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 12px;
+}
+.compare-row b {
+  font: 600 12.5px monospace;
+  color: #e7eaf0;
+}
+.compare-row em {
+  font-style: normal;
+  color: #a9b6c7;
+  white-space: nowrap;
+}
+.compare-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: #1a2330;
+  display: flex;
+  overflow: hidden;
+}
+.compare-bar.blue {
+  justify-content: flex-end;
+}
+.compare-bar i {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.5s ease-out;
+}
+.compare-bar.blue i {
+  background: var(--blue);
+}
+.compare-bar.red i {
+  background: var(--red);
+}
+
+/* 알림 · 기록 · 링크 */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  z-index: 60;
+  padding: 11px 18px;
+  border: 1px solid #b9ed7855;
+  border-radius: 9px;
+  background: #18222d;
+  color: #f1f5ea;
+  font-size: 13px;
+  box-shadow: 0 10px 30px #0009;
+  animation: toast-in 0.25s ease-out;
+  white-space: nowrap;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+}
+.share-input {
+  width: 100%;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px solid #334052;
+  border-radius: 7px;
+  background: #0b1017;
+  color: #e7eaf0;
+  font: 12px monospace;
+}
+.record-list {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.record-list li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  align-items: center;
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #131b26;
+}
+.record-list time {
+  grid-column: 1/-1;
+  color: #a9b6c7;
+  font-size: 12px;
+}
+.record-teams {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.record-teams > div {
+  display: flex;
+  gap: 3px;
+  padding-bottom: 3px;
+  border-bottom: 2px solid var(--blue);
+}
+.record-teams > div.red {
+  border-color: var(--red);
+}
+.record-teams img {
+  width: 34px;
+  height: 34px;
+  border-radius: 5px;
+}
+.record-actions {
+  display: flex;
+  gap: 6px;
+}
+.record-actions button {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid #334052;
+  border-radius: 6px;
+  color: #dbe5f1;
+  font-size: 12.5px;
+  display: flex;
+  align-items: center;
+}
+.record-actions button:hover {
+  border-color: var(--lime);
+  color: var(--lime);
+}
+.record-empty {
+  margin-top: 18px;
+  color: #a9b6c7;
+}
+
+@media (max-width: 760px) {
+  .turn-track {
+    padding: 8px;
+    gap: 3px;
+  }
+  .turn-track li {
+    flex-basis: 26px;
+    height: 30px;
+  }
+  .turn-track li.phase-start {
+    margin-left: 7px;
+  }
+  .option-spacer,
+  .grid-legend kbd {
+    display: none;
+  }
+  .grid-legend {
+    font-size: 0;
+  }
+  .grid-legend i {
+    font-size: 11px;
+  }
+  .compact-toggle {
+    display: flex !important;
+  }
+  .panels-compact .live-composition,
+  .panels-compact .team-footer,
+  .panels-compact .pick-key {
+    display: none;
+  }
+  .compare-row {
+    grid-template-columns: 38px 1fr 78px 1fr 38px;
+    gap: 5px;
+  }
+  .record-teams img {
+    width: 26px;
+    height: 26px;
+  }
+  .toast {
+    white-space: normal;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+  }
 }
