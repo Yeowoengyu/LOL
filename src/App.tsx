@@ -43,7 +43,8 @@ import {
   TURNS,
 } from "./lib/draft";
 import type { Champion, Draft, Role, Team } from "./lib/draft";
-import { matchup, recommend } from "./lib/recommend";
+import { analyzeComposition } from "./lib/composition";
+import { countersTo, matchup, recommend } from "./lib/recommend";
 
 const champions = rawData.champions as Champion[];
 const championMap = new Map(champions.map((c) => [c.id, c]));
@@ -157,6 +158,72 @@ function Modal({
         {children}
       </div>
     </div>
+  );
+}
+// 밴픽 진행 중 팀 패널에 보여주는 간단한 조합 분석입니다.
+function LiveComposition({
+  team,
+  champions: picked,
+}: {
+  team: Team;
+  champions: Champion[];
+}) {
+  const report = analyzeComposition(picked);
+  const magicShare = Math.round((report.magic / report.size) * 100);
+  const stats: [string, Champion[]][] = [
+    ["군중 제어", report.crowdControl],
+    ["진입", report.engage],
+    ["탱커", report.frontline],
+  ];
+  return (
+    <section
+      className="live-composition"
+      aria-label={`${TEAM_NAMES[team]} 현재 조합 분석`}
+    >
+      <h3>
+        현재 조합 <small>참고 분류</small>
+      </h3>
+      <div
+        className="damage-bar"
+        role="img"
+        aria-label={`물리 ${100 - magicShare}%, 마법 ${magicShare}%`}
+      >
+        <span style={{ width: `${100 - magicShare}%` }} />
+      </div>
+      <div className="damage-legend">
+        <span>물리 {100 - magicShare}%</span>
+        <span>마법 {magicShare}%</span>
+      </div>
+      <ul className="live-stats">
+        {stats.map(([label, list]) => (
+          <li
+            key={label}
+            className={list.length ? "" : "is-empty"}
+            title={list.map((c) => c.name).join(", ") || "없음"}
+          >
+            {label} <strong>{list.length}</strong>
+          </li>
+        ))}
+      </ul>
+      {report.size < 3 ? (
+        <p className="live-hint">3명을 고르면 강점과 주의점을 알려드려요.</p>
+      ) : (
+        <ul className="live-notes">
+          {report.cautions.map((text) => (
+            <li key={text} className="caution">
+              <Info size={11} />
+              {text}
+            </li>
+          ))}
+          {report.strengths.map((text) => (
+            <li key={text} className="strength">
+              <Check size={11} />
+              {text}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 function TeamPanel({
@@ -289,6 +356,12 @@ function TeamPanel({
           );
         })}
       </div>
+      {turn && picks.length > 0 && (
+        <LiveComposition
+          team={team}
+          champions={picks.map((s) => championMap.get(s.championId)!)}
+        />
+      )}
       <div className="team-footer">
         <Flag size={12} />
         <span>
@@ -323,6 +396,19 @@ function MatchupModal({
   const [tab, setTab] = useState<"matchup" | "skills">("matchup");
   const enemy = championMap.get(enemyId);
   const guide = enemy && matchup(own, enemy);
+  const enemyCounters = enemy
+    ? countersTo(enemy.id)
+        // 내 챔피언이 카운터인 경우는 위 요약에서 이미 안내합니다.
+        .filter((c) => c.pick !== own.id)
+        .map((c) => ({ champion: championMap.get(c.pick)!, reason: c.reason }))
+    : [];
+  const ownWeak = countersTo(own.id)
+    .map((c) => ({
+      champion: championMap.get(c.pick)!,
+      reason: c.reason,
+      picked: enemies.some((e) => e.id === c.pick),
+    }))
+    .sort((a, b) => Number(b.picked) - Number(a.picked));
   return (
     <Modal title="챔피언 리포트" onClose={onClose} className="matchup-modal">
       <div className="report-hero">
@@ -430,6 +516,57 @@ function MatchupModal({
                   </p>
                 </div>
               )}
+              {enemyCounters.length > 0 && (
+                <section className="counter-block">
+                  <h4>
+                    <Target size={15} />
+                    {enemy.name} 상대로 고려할 픽
+                  </h4>
+                  <ul className="counter-list">
+                    {enemyCounters.map((c) => (
+                      <li key={c.champion.id}>
+                        <Portrait champion={c.champion} />
+                        <div>
+                          <strong>
+                            {c.champion.name}
+                            <small>
+                              {c.champion.roles
+                                .map((r) => ROLE_NAMES[r])
+                                .join(" / ")}
+                            </small>
+                          </strong>
+                          <p>{c.reason}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+              {ownWeak.length > 0 && (
+                <section className="counter-block caution">
+                  <h4>
+                    <ShieldBan size={15} />
+                    {own.name} 입장에서 조심할 상대
+                  </h4>
+                  <ul className="counter-list">
+                    {ownWeak.map((c) => (
+                      <li
+                        key={c.champion.id}
+                        className={c.picked ? "mine" : ""}
+                      >
+                        <Portrait champion={c.champion} />
+                        <div>
+                          <strong>
+                            {c.champion.name}
+                            {c.picked && <small>상대가 선택함</small>}
+                          </strong>
+                          <p>{c.reason}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
               <details className="enemy-skills">
                 <summary>
                   <BookOpen size={15} />
@@ -454,9 +591,10 @@ function MatchupModal({
                 </a>
               </div>
               <p className="source-note">
-                상대법은 스킬 특성을 바탕으로 작성한 참고 가이드예요. 외부
-                사이트의 실시간 통계나 게시글을 수집한 결과가 아니며,
-                패치·숙련도·라인 상황에 따라 달라질 수 있어요.
+                상대법과 카운터 후보는 스킬 구조를 바탕으로 직접 작성한 참고
+                가이드예요. 실시간 승률 통계나 외부 사이트 게시글을 옮긴 것이
+                아니며, 패치·숙련도·라인 상황에 따라 달라질 수 있어요. 최신
+                통계 상성은 위 링크에서 확인하세요.
               </p>
             </>
           )}
@@ -499,6 +637,10 @@ function Completion({
       <p>
         선택한 챔피언을 눌러 상대법을 확인하고, 마지막 게임 플랜을 세워보세요.
       </p>
+      <p className="composition-note">
+        조합 분석은 스킬 구조를 기준으로 한 참고 분류예요. 아이템 선택과
+        숙련도에 따라 달라질 수 있고, 승률 통계가 아니에요.
+      </p>
       <div className="composition-reports">
         {(["blue", "red"] as Team[]).map((team) => {
           const picks = teamSelections(draft, team, "pick");
@@ -506,6 +648,12 @@ function Completion({
           const synergies = SYNERGIES.filter((s) =>
             s.pair.every((id) => ids.includes(id)),
           );
+          const report = analyzeComposition(
+            ids.map((id) => championMap.get(id)!),
+          );
+          const magicShare = Math.round((report.magic / report.size) * 100);
+          const names = (list: Champion[]) =>
+            list.length ? list.map((c) => c.name).join(", ") : "없음";
           return (
             <div key={team} className={team}>
               <h3>
@@ -540,10 +688,134 @@ function Completion({
                   진입 타이밍을 팀원과 맞춰보세요.
                 </p>
               )}
+              <section
+                className="composition-analysis"
+                aria-label={`${TEAM_NAMES[team]} 조합 분석`}
+              >
+                <h4>조합 분석</h4>
+                <div
+                  className="damage-bar"
+                  role="img"
+                  aria-label={`물리 ${100 - magicShare}%, 마법 ${magicShare}%`}
+                >
+                  <span style={{ width: `${100 - magicShare}%` }} />
+                </div>
+                <div className="damage-legend">
+                  <span>물리 {100 - magicShare}%</span>
+                  <span>마법 {magicShare}%</span>
+                </div>
+                <dl>
+                  <div>
+                    <dt>군중 제어 {report.crowdControl.length}명</dt>
+                    <dd>{names(report.crowdControl)}</dd>
+                  </div>
+                  <div>
+                    <dt>진입 수단 {report.engage.length}명</dt>
+                    <dd>{names(report.engage)}</dd>
+                  </div>
+                  <div>
+                    <dt>전방 탱커 {report.frontline.length}명</dt>
+                    <dd>{names(report.frontline)}</dd>
+                  </div>
+                </dl>
+                <ul>
+                  {report.strengths.map((text) => (
+                    <li key={text} className="strength">
+                      <Check size={12} />
+                      {text}
+                    </li>
+                  ))}
+                  {report.cautions.map((text) => (
+                    <li key={text} className="caution">
+                      <Info size={12} />
+                      {text}
+                    </li>
+                  ))}
+                </ul>
+              </section>
             </div>
           );
         })}
       </div>
+    </section>
+  );
+}
+function CounterBoard({
+  draft,
+  turn,
+  used,
+  selectedId,
+  onSelect,
+}: {
+  draft: Draft;
+  turn: (typeof TURNS)[number];
+  used: Set<string>;
+  selectedId: string | null;
+  onSelect: (c: Champion) => void;
+}) {
+  // 픽 차례에는 상대 픽의 카운터를, 밴 차례에는 우리 픽을 노리는 챔피언을 보여줍니다.
+  const isPick = turn.action === "pick";
+  const targets = teamSelections(
+    draft,
+    isPick ? otherTeam(turn.team) : turn.team,
+    "pick",
+  ).map((s) => championMap.get(s.championId)!);
+  const rows = targets
+    .map((target) => ({
+      target,
+      counters: countersTo(target.id)
+        .map((c) => ({ champion: championMap.get(c.pick)!, reason: c.reason }))
+        .sort(
+          (a, b) =>
+            Number(used.has(a.champion.id)) - Number(used.has(b.champion.id)),
+        ),
+    }))
+    .filter((row) => row.counters.length);
+  if (!rows.length) return null;
+  return (
+    <section className="counter-board" aria-label="카운터 후보">
+      <div className="recommendation-heading">
+        <div>
+          <Target size={17} />
+          <h3>{isPick ? "상대 픽 카운터" : "우리 픽을 노리는 챔피언"}</h3>
+        </div>
+        <span>{isPick ? "눌러서 픽 후보로 선택" : "눌러서 밴 후보로 선택"}</span>
+      </div>
+      {rows.map(({ target, counters }) => (
+        <div className="counter-row" key={target.id}>
+          <div className="counter-target">
+            <Portrait champion={target} />
+            <span>{target.name}</span>
+          </div>
+          <div className="counter-chips">
+            {counters.map(({ champion, reason }) => {
+              const taken = used.has(champion.id);
+              return (
+                <button
+                  key={champion.id}
+                  className={`counter-chip ${taken ? "taken" : ""} ${selectedId === champion.id ? "is-selected" : ""}`}
+                  onClick={() => onSelect(champion)}
+                  disabled={taken}
+                  aria-label={`${target.name} 카운터 ${champion.name}${taken ? " 선택 불가" : " 고르기"}`}
+                >
+                  <Portrait champion={champion} />
+                  <span>
+                    <strong>
+                      {champion.name}
+                      {taken && <small>밴·픽됨</small>}
+                    </strong>
+                    <em>{reason}</em>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+      <p className="recommendation-note">
+        <Info size={11} />
+        스킬 상호작용 기준의 후보예요. 실시간 승률 순위가 아니에요.
+      </p>
     </section>
   );
 }
@@ -1005,6 +1277,15 @@ export default function App() {
                 </p>
               </section>
             )}
+            {!complete && (
+              <CounterBoard
+                draft={draft}
+                turn={turn}
+                used={used}
+                selectedId={selectedId}
+                onSelect={(c) => selectChampion(c)}
+              />
+            )}
           </div>
           <TeamPanel
             team="red"
@@ -1095,7 +1376,7 @@ export default function App() {
               },
               {
                 title: "세 가지 추천에서 다음 수를 찾아보세요",
-                text: "상대 픽 대응, 원딜–서포터와 미드–정글 시너지, 빈 포지션을 함께 고려해요. 포지션 필터로 원하는 추천 역할을 지정할 수도 있어요.",
+                text: "상대 픽 대응, 원딜–서포터·미드–정글·탑–정글 등 스킬 연계 시너지, 빈 포지션을 함께 고려해요. 포지션 필터로 원하는 추천 역할을 지정할 수도 있어요.",
               },
               {
                 title: "포지션을 조정하고 상대법을 확인하세요",
@@ -1130,7 +1411,7 @@ export default function App() {
             </h3>
             <p>
               Riot Games Data Dragon {rawData.version}의 한국어 데이터와 기본
-              초상화를 사용해요. 공개 Git 미러의 고정 커밋을 통해 가져와
+              초상화를 사용해요. Riot Data Dragon의 고정 버전에서 가져와
               사이트에 함께 저장했어요. 최신 패치 자동 동기화는 하지 않아요.
             </p>
             <a
@@ -1142,11 +1423,11 @@ export default function App() {
               <ExternalLink size={13} />
             </a>
             <a
-              href={`${rawData.mirror}/tree/${rawData.ref}`}
+              href={rawData.url}
               target="_blank"
               rel="noreferrer"
             >
-              데이터 미러 · 고정 버전
+              원본 데이터 · 고정 버전 {rawData.version}
               <ExternalLink size={13} />
             </a>
           </div>
@@ -1158,13 +1439,15 @@ export default function App() {
             <p>
               사전에 작성한 스킬 연계 규칙과 포지션 정보로 추천해요. 전용
               상호작용이 있으면 우선하고, 없으면 포지션과 조합 보완을 기준으로
-              후보를 보여줘요. 등록되지 않은 개별 상대법은 준비 중으로 표시하고
-              공식 스킬 정보를 제공해요.
+              후보를 보여줘요. 모든 챔피언에 기본 상대법(핵심 스킬·라인전·교전)과
+              카운터 후보를 직접 작성해 두었고, 챔피언 리포트에서 확인할 수
+              있어요.
             </p>
             <p>
-              실시간 승률 데이터, 생성형 AI 분석, OP.GG·LOL.PS 게시글을 수집한
-              결과는 아니에요. 최신 통계는 챔피언 리포트의 외부 링크에서 확인해
-              주세요.
+              실시간 승률 데이터가 아니고, OP.GG·LOL.PS의 통계나 게시글을
+              옮겨 온 것도 아니에요. 카운터 후보는 통계 순위가 아니라 스킬
+              상호작용 기준이에요. 최신 통계는 챔피언 리포트의 외부 링크에서
+              확인해 주세요.
             </p>
           </div>
           <p className="source-note">

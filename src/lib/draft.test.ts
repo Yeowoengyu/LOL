@@ -11,8 +11,10 @@ import {
   TURNS,
 } from "./draft";
 import type { Champion, Draft, Role, Team } from "./draft";
-import { matchup, recommend } from "./recommend";
+import { ALL_COUNTERS, countersTo, matchup, recommend, threatFor } from "./recommend";
 import { COUNTERS, SYNERGIES } from "../data/strategy";
+import { MATCHUP_TIPS } from "../data/matchupTips";
+import { analyzeComposition } from "./composition";
 const champions = data.champions as Champion[];
 const champion = (id: string) => champions.find((c) => c.id === id)!;
 const openingBans = [
@@ -162,7 +164,94 @@ describe("recommendations and matchup knowledge", () => {
     expect(
       matchup(champion("Ahri"), champion("Yasuo")).tips.length,
     ).toBeGreaterThan(0);
-    expect(matchup(champion("Ahri"), champion("Yunara")).tips).toHaveLength(0);
+    expect(
+      matchup(champion("Ahri"), champion("Yunara")).tips.length,
+    ).toBeGreaterThan(0);
+    const filled = matchup(champion("Teemo"), champion("Garen"));
+    expect(filled.specific).toBe(true);
+    expect(filled.tips).toHaveLength(2);
+  });
+  it("covers every champion with a basic guide and counter candidates", () => {
+    for (const c of champions) {
+      const threat = threatFor(c);
+      expect(threat, c.id).toBeDefined();
+      expect(threat!.key).toMatch(/^(패시브|[QWER]) · \S/);
+      expect(threat!.advice.length, c.id).toBeGreaterThan(20);
+      expect(threat!.fight.length, c.id).toBeGreaterThan(20);
+      expect(countersTo(c.id).length, c.id).toBeGreaterThan(0);
+    }
+  });
+  it("attaches detailed tips only to existing counter pairs", () => {
+    const pairs = new Set(ALL_COUNTERS.map((c) => `${c.pick}>${c.enemy}`));
+    for (const [key, tips] of Object.entries(MATCHUP_TIPS)) {
+      expect(pairs.has(key), key).toBe(true);
+      expect(tips).toHaveLength(2);
+      for (const tip of tips) expect(tip.length, key).toBeGreaterThan(20);
+    }
+    const detailed = matchup(champion("Quinn"), champion("Garen"));
+    expect(detailed.tips).toEqual(MATCHUP_TIPS["Quinn>Garen"]);
+    // strategy.ts에 팁이 직접 적힌 쌍을 포함해 모든 카운터 쌍이 세부 팁을 가집니다.
+    for (const c of ALL_COUNTERS)
+      expect(c.tips.length, `${c.pick}>${c.enemy}`).toBe(2);
+  });
+  it("summarises team compositions", () => {
+    const team = (...ids: string[]) => ids.map(champion);
+    const allPhysical = analyzeComposition(
+      team("Garen", "LeeSin", "Zed", "Jinx", "Pyke"),
+    );
+    expect(allPhysical.physical).toBe(5);
+    expect(allPhysical.cautions.some((c) => c.includes("물리 피해"))).toBe(
+      true,
+    );
+    const balanced = analyzeComposition(
+      team("Malphite", "JarvanIV", "Orianna", "Jinx", "Leona"),
+    );
+    expect(balanced.physical + balanced.magic).toBe(5);
+    expect(balanced.engage.map((c) => c.id)).toEqual([
+      "Malphite",
+      "JarvanIV",
+      "Leona",
+    ]);
+    expect(balanced.frontline.length).toBeGreaterThanOrEqual(2);
+    expect(balanced.crowdControl).toHaveLength(5);
+    expect(balanced.cautions).toHaveLength(0);
+    expect(balanced.strengths.length).toBeGreaterThanOrEqual(3);
+    // 진행 중(3명)에는 2:1 구성을 치우쳤다고 보지 않습니다.
+    const partial = analyzeComposition(team("Zed", "Talon", "Orianna"));
+    expect(partial.cautions.some((c) => c.includes("치우쳐"))).toBe(false);
+    // 혼합 피해 챔피언은 물리와 마법에 절반씩 반영합니다.
+    const mixed = analyzeComposition(team("Jax"));
+    expect([mixed.physical, mixed.magic]).toEqual([0.5, 0.5]);
+    expect(mixed.strengths.concat(mixed.cautions)).toHaveLength(0);
+  });
+  it("keeps synergy pairs unique and well formed", () => {
+    const seen = new Set<string>();
+    for (const s of SYNERGIES) {
+      expect(s.pair[0]).not.toBe(s.pair[1]);
+      expect(s.reason.length).toBeGreaterThan(15);
+      const key = [...s.pair].sort().join("+");
+      expect(seen.has(key), key).toBe(false);
+      seen.add(key);
+    }
+    expect(SYNERGIES.length).toBeGreaterThanOrEqual(150);
+  });
+  it("keeps counter candidates consistent", () => {
+    const ids = new Set(champions.map((c) => c.id));
+    const seen = new Set<string>();
+    for (const c of ALL_COUNTERS) {
+      expect(ids.has(c.pick), c.pick).toBe(true);
+      expect(ids.has(c.enemy), c.enemy).toBe(true);
+      expect(c.pick).not.toBe(c.enemy);
+      expect(c.reason.length).toBeGreaterThan(10);
+      const key = `${c.pick}>${c.enemy}`;
+      expect(seen.has(key), key).toBe(false);
+      seen.add(key);
+    }
+    // 서로를 카운터로 지목하는 모순된 쌍이 없어야 합니다.
+    for (const c of ALL_COUNTERS)
+      expect(seen.has(`${c.enemy}>${c.pick}`), `${c.pick}<>${c.enemy}`).toBe(
+        false,
+      );
   });
   it("contains only existing champions and complete Korean skill data", () => {
     const ids = new Set(champions.map((c) => c.id));

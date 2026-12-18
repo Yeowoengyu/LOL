@@ -1,9 +1,11 @@
 // Editorial rules based on skill interactions. These are not win-rate statistics.
+import { EXTRA_SYNERGIES } from "./synergies";
+
 export interface Synergy {
   pair: [string, string];
   reason: string;
 }
-export const SYNERGIES: Synergy[] = [
+const BASE_SYNERGIES: Synergy[] = [
   {
     pair: ["Lucian", "Nami"],
     reason:
@@ -252,6 +254,15 @@ export const SYNERGIES: Synergy[] = [
     reason:
       "세주아니가 대상을 붙잡으면 빅토르가 중력장과 궁극기를 맞히기 쉬워져요.",
   },
+];
+
+// 기존 시너지 뒤에 synergies.ts의 추가 시너지를 합칩니다.
+export const SYNERGIES: Synergy[] = [
+  ...BASE_SYNERGIES,
+  ...EXTRA_SYNERGIES.map(([a, b, reason]) => ({
+    pair: [a, b] as [string, string],
+    reason,
+  })),
 ];
 
 export interface Counter {

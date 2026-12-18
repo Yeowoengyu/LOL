@@ -1,4 +1,11 @@
-import { COUNTERS, SYNERGIES, THREATS } from "../data/strategy";
+import {
+  COUNTERS as BASE_COUNTERS,
+  SYNERGIES,
+  THREATS,
+} from "../data/strategy";
+import type { Counter } from "../data/strategy";
+import { EXTRA_COUNTERS, EXTRA_THREATS } from "../data/guides";
+import { MATCHUP_TIPS } from "../data/matchupTips";
 import {
   nextRole,
   otherTeam,
@@ -7,6 +14,47 @@ import {
   TURNS,
 } from "./draft";
 import type { Champion, Draft, Role, Team } from "./draft";
+
+// 직접 작성한 세부 상대법(strategy.ts)을 우선하고, 나머지는 guides.ts의 카운터 후보로 채웁니다.
+export const ALL_COUNTERS: Counter[] = [
+  ...BASE_COUNTERS,
+  ...EXTRA_COUNTERS.filter(
+    ([pick, enemy]) =>
+      !BASE_COUNTERS.some((c) => c.pick === pick && c.enemy === enemy),
+  ).map(([pick, enemy, reason]) => ({
+    pick,
+    enemy,
+    reason,
+    tips: MATCHUP_TIPS[`${pick}>${enemy}`] ?? [],
+  })),
+];
+const COUNTERS = ALL_COUNTERS;
+const SLOT_INDEX = { Q: 0, W: 1, E: 2, R: 3 } as const;
+
+export function threatFor(champion: Champion) {
+  const base = THREATS[champion.id];
+  if (base) return base;
+  const extra = EXTRA_THREATS[champion.id];
+  if (!extra) return undefined;
+  const [slot, advice, fight] = extra;
+  const skill =
+    slot === "P" ? champion.passive : champion.spells[SLOT_INDEX[slot]];
+  return {
+    key: `${slot === "P" ? "패시브" : slot} · ${skill.name}`,
+    advice,
+    fight,
+  };
+}
+
+/** 이 챔피언을 상대로 고려할 수 있는 픽 */
+export function countersTo(enemyId: string) {
+  return COUNTERS.filter((c) => c.enemy === enemyId);
+}
+
+/** 이 챔피언이 까다로워하는 상대 */
+export function counteredBy(ownId: string) {
+  return countersTo(ownId);
+}
 
 export interface Recommendation {
   champion: Champion;
@@ -91,8 +139,8 @@ export function recommend(
       if (!reasons.length)
         reasons.push({
           label: "밴 고려 대상",
-          text: THREATS[champion.id]
-            ? `${THREATS[champion.id].key}에 대응하기 부담스럽다면 밴을 고려해 보세요.`
+          text: threatFor(champion)
+            ? `${threatFor(champion)!.key}에 대응하기 부담스럽다면 밴을 고려해 보세요.`
             : `${ROLE_NAMES[champion.roles[0]]}에서 상대하기 까다롭다고 느끼는지, 아군 조합을 보며 밴을 결정하세요.`,
         });
     } else {
@@ -152,15 +200,22 @@ export function matchup(own: Champion, enemy: Champion) {
   const reverse = COUNTERS.find(
     (c) => c.pick === enemy.id && c.enemy === own.id,
   );
-  const threat = THREATS[enemy.id];
+  const threat = threatFor(enemy);
   return {
     specific: !!counter,
     headline:
       counter?.reason ??
       (reverse
         ? `주의할 상호작용: ${reverse.reason}`
-        : `${enemy.name}의 핵심 스킬을 확인하고 교환 타이밍을 잡아보세요.`),
-    tips: counter?.tips ?? (threat ? [threat.advice, threat.fight] : []),
+        : threat
+          ? `${enemy.name}의 핵심은 ${threat.key}예요. 이 스킬이 빠진 타이밍에 교환을 시작해 보세요.`
+          : `${enemy.name}의 핵심 스킬을 확인하고 교환 타이밍을 잡아보세요.`),
+    tips: counter?.tips.length
+      ? counter.tips
+      : threat
+        ? [threat.advice, threat.fight]
+        : [],
+    warning: reverse?.reason,
     key: threat?.key,
   };
 }
