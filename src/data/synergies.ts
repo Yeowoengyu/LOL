@@ -1,5 +1,7 @@
 // 추가 시너지. 형식: [챔피언 A, 챔피언 B, 이유]
 // 스킬 연계를 기준으로 직접 정리한 것이며 승률 통계가 아닙니다.
+import { DUO_SYNERGIES } from "./synergyAdditions";
+
 export type SynergyTuple = [string, string, string];
 
 export const EXTRA_SYNERGIES: SynergyTuple[] = [
@@ -113,4 +115,6 @@ export const EXTRA_SYNERGIES: SynergyTuple[] = [
   ["Lulu", "Kaisa", "카이사가 궁극기로 날아든 뒤 룰루의 급성장과 보호막으로 생존을 보조해요."],
   ["Nami", "Draven", "나미의 E로 드레이븐의 평타마다 둔화와 추가 피해를 더해요."],
   ["Xayah", "Nautilus", "노틸러스가 묶은 대상 뒤로 자야가 깃털을 깔아 속박을 이어요."],
+  // 원딜–서포터, 미드–정글 보강은 synergyAdditions.ts에 있습니다.
+  ...DUO_SYNERGIES,
 ];

@@ -1,5 +1,6 @@
 // 조합별 세부 팁. 키는 "고를 챔피언>상대 챔피언"이며 guides.ts의 카운터 후보와 짝을 이룹니다.
 // 형식: [라인전 · 스킬 교환, 교전 · 포지셔닝]. 직접 작성한 참고 가이드이며 통계가 아닙니다.
+import { BOT_CROSS_COUNTER_TIPS } from "./counterAdditions/botCross";
 import { BOT_LANE_COUNTER_TIPS } from "./counterAdditions/botLane";
 import { TOP_JUNGLE_COUNTER_TIPS } from "./counterAdditions/topJungle";
 import { LANE_TIPS } from "./matchupTipsLanes";
@@ -362,6 +363,7 @@ const CORE_TIPS: Record<string, [string, string]> = {
 export const MATCHUP_TIPS: Record<string, [string, string]> = {
   ...TOP_JUNGLE_COUNTER_TIPS,
   ...BOT_LANE_COUNTER_TIPS,
+  ...BOT_CROSS_COUNTER_TIPS,
   ...TOP_JUNGLE_TIPS,
   ...LANE_TIPS,
   ...CORE_TIPS,

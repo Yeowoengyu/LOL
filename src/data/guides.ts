@@ -1,6 +1,7 @@
 // 챔피언별 기본 상대법. 스킬 구조를 바탕으로 직접 작성한 참고 가이드이며 승률 통계가 아닙니다.
 // 형식: [핵심 스킬 슬롯(P/Q/W/E/R), 라인전 · 스킬 교환, 교전 · 포지셔닝]
 // 스킬 이름은 champions.json에서 슬롯으로 찾아 표시하므로 여기에는 적지 않습니다.
+import { BOT_CROSS_COUNTERS } from "./counterAdditions/botCross";
 import { BOT_LANE_COUNTERS } from "./counterAdditions/botLane";
 import { TOP_JUNGLE_COUNTERS } from "./counterAdditions/topJungle";
 
@@ -1153,4 +1154,5 @@ export const EXTRA_COUNTERS: CounterTuple[] = [
   // 탑·정글·원딜·서포터 보강은 counterAdditions/ 폴더에 있습니다.
   ...TOP_JUNGLE_COUNTERS,
   ...BOT_LANE_COUNTERS,
+  ...BOT_CROSS_COUNTERS,
 ];
