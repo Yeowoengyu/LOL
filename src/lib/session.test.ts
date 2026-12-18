@@ -83,10 +83,11 @@ describe("records, series and settings", () => {
       fearless: false,
       myTeam: null,
       hideTaken: false,
+      swapSides: false,
     });
     expect(
       parseSettings('{"timer":true,"myTeam":"green","hideTaken":1}'),
-    ).toEqual({ timer: true, fearless: false, myTeam: null, hideTaken: false });
+    ).toEqual({ timer: true, fearless: false, myTeam: null, hideTaken: false, swapSides: false });
     expect(parseSettings("{{")).toEqual(parseSettings(null));
   });
 });

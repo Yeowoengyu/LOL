@@ -4803,3 +4803,34 @@ select option {
 .champion-panel {
   overflow: clip;
 }
+
+/* 추천만 보기 필터, 피어리스 진영 교대 */
+.role-filters > button.suggested-filter {
+  margin-left: 6px;
+  border-color: #2b3644;
+  color: #a9b6c7;
+}
+.role-filters > button.suggested-filter > span {
+  display: inline;
+  white-space: nowrap;
+}
+.role-filters > button.suggested-filter.active {
+  color: var(--lime);
+  border-color: #b9ed7866;
+  background: #b9ed7814;
+}
+.series-strip > button.series-swap {
+  margin-left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.series-strip > button.series-swap.on {
+  color: var(--lime);
+  border-color: #b9ed7866;
+  background: #b9ed7810;
+}
+.series-strip > button.series-swap:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

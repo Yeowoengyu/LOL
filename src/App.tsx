@@ -19,6 +19,7 @@ import {
   Layers3,
   Link2,
   Lock,
+  Repeat,
   RotateCcw,
   SkipForward,
   Timer,
@@ -1326,6 +1327,7 @@ export default function App() {
   const trackRef = useRef<HTMLOListElement>(null);
   const [query, setQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState<Role | "ALL">("ALL");
+  const [onlySuggested, setOnlySuggested] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selectedRole, setSelectedRole] = useState<Role>("TOP");
   const [infoModal, setInfoModal] = useState<
@@ -1359,12 +1361,6 @@ export default function App() {
   const recommendations = ranked.slice(0, 3);
   // 뚜렷한 이유(시너지·대응)가 있는 후보만 추가로 보여 줍니다.
   const moreCandidates = ranked.slice(3).filter((r) => r.score >= 80);
-  const visible = champions.filter(
-    (c) =>
-      (roleFilter === "ALL" || c.roles.includes(roleFilter)) &&
-      matchesSearch(c, query) &&
-      !(settings.hideTaken && used.has(c.id)),
-  );
   // 격자에 표시할 추천·카운터 후보입니다.
   const recommendedIds = new Set(recommendations.map((r) => r.champion.id));
   const counterIds = new Set(
@@ -1375,6 +1371,18 @@ export default function App() {
           "pick",
         ).flatMap((s) => countersTo(s.championId).map((c) => c.pick))
       : [],
+  );
+  // ‘추천만’ 필터는 추천 순위에 든 후보와 카운터 후보를 함께 보여 줍니다.
+  const suggestedIds = new Set([
+    ...ranked.map((r) => r.champion.id),
+    ...counterIds,
+  ]);
+  const visible = champions.filter(
+    (c) =>
+      (roleFilter === "ALL" || c.roles.includes(roleFilter)) &&
+      matchesSearch(c, query) &&
+      !(settings.hideTaken && used.has(c.id)) &&
+      !(onlySuggested && (!suggestedIds.has(c.id) || used.has(c.id))),
   );
   const occupiedRoles = turn
     ? teamSelections(draft, turn.team, "pick").map((p) => p.role)
@@ -1497,6 +1505,11 @@ export default function App() {
   };
   const startNextSet = () => {
     setSeries((games) => [...games, draft]);
+    if (settings.swapSides && settings.myTeam) {
+      const next = otherTeam(settings.myTeam);
+      setSettings((s) => ({ ...s, myTeam: next }));
+      setToast(`진영을 바꿨어요. 이번 세트의 내 팀은 ${TEAM_NAMES[next]}이에요`);
+    }
     setDraft({ selections: [] });
     setSelectedId(null);
     setQuery("");
@@ -1764,6 +1777,22 @@ export default function App() {
               <Lock size={13} />
               피어리스 · {series.length + 1}세트
             </strong>
+            <button
+              className={`series-swap ${settings.swapSides ? "on" : ""}`}
+              aria-pressed={settings.swapSides}
+              disabled={!settings.myTeam}
+              title={
+                settings.myTeam
+                  ? "다음 세트를 시작할 때 내 팀이 블루와 레드를 바꿔요"
+                  : "먼저 위에서 내 팀을 블루나 레드로 지정하세요"
+              }
+              onClick={() =>
+                setSettings((s) => ({ ...s, swapSides: !s.swapSides }))
+              }
+            >
+              <Repeat size={12} />
+              세트마다 진영 교대
+            </button>
             {series.length ? (
               <>
                 <span>이전 세트 사용 {locked.size}명</span>
@@ -1899,6 +1928,15 @@ export default function App() {
                         <span>{ROLE_NAMES[role]}</span>
                       </button>
                     ))}
+                    <button
+                      className={`suggested-filter ${onlySuggested ? "active" : ""}`}
+                      onClick={() => setOnlySuggested((v) => !v)}
+                      aria-pressed={onlySuggested}
+                      title="추천 후보와 카운터 후보만 보여 줘요"
+                    >
+                      <Sparkles size={15} />
+                      <span>추천만</span>
+                    </button>
                   </div>
                   <label className="champion-search">
                     <Search size={15} />
@@ -2011,6 +2049,7 @@ export default function App() {
                         onClick={() => {
                           setQuery("");
                           setRoleFilter("ALL");
+                          setOnlySuggested(false);
                         }}
                       >
                         필터 초기화
@@ -2375,7 +2414,7 @@ export default function App() {
               },
               {
                 title: "실전처럼 연습하고 결과를 나누세요",
-                text: "턴 타이머를 켜면 턴마다 30초 제한이 생기고, 시간이 끝나면 골라 둔 챔피언(없으면 추천 1순위)이 자동 확정돼요. 피어리스 다전제를 켜면 이전 세트에서 픽한 챔피언이 다음 세트에서 잠겨요. 링크 복사로 밴픽을 주소 한 줄로 보낼 수 있고, 완료한 밴픽은 ‘지난 밴픽’에 남아요.",
+                text: "턴 타이머를 켜면 턴마다 30초 제한이 생기고, 시간이 끝나면 골라 둔 챔피언(없으면 추천 1순위)이 자동 확정돼요. 피어리스 다전제를 켜면 이전 세트에서 픽한 챔피언이 다음 세트에서 잠기고, 내 팀을 지정한 뒤 ‘세트마다 진영 교대’를 켜면 세트가 바뀔 때 블루와 레드를 바꿔요. 챔피언 목록의 ‘추천만’을 누르면 추천·카운터 후보만 볼 수 있어요. 링크 복사로 밴픽을 주소 한 줄로 보낼 수 있고, 완료한 밴픽은 ‘지난 밴픽’에 남아요.",
               },
             ].map((step, i) => (
               <div key={step.title}>

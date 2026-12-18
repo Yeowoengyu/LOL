@@ -113,6 +113,8 @@ export interface Settings {
   fearless: boolean;
   myTeam: Team | null;
   hideTaken: boolean;
+  /** 피어리스에서 세트가 바뀔 때 내 팀 진영을 바꿉니다 */
+  swapSides: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -120,6 +122,7 @@ export const DEFAULT_SETTINGS: Settings = {
   fearless: false,
   myTeam: null,
   hideTaken: false,
+  swapSides: false,
 };
 
 export function parseSettings(raw: string | null): Settings {
@@ -132,6 +135,7 @@ export function parseSettings(raw: string | null): Settings {
       fearless: v.fearless === true,
       myTeam: v.myTeam === "blue" || v.myTeam === "red" ? v.myTeam : null,
       hideTaken: v.hideTaken === true,
+      swapSides: v.swapSides === true,
     };
   } catch {
     return DEFAULT_SETTINGS;
