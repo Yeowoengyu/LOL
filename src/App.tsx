@@ -44,10 +44,18 @@ import {
 } from "./lib/draft";
 import type { Champion, Draft, Role, Team } from "./lib/draft";
 import { analyzeComposition } from "./lib/composition";
-import { countersTo, matchup, recommend } from "./lib/recommend";
+import { countersTo, matchup, recommend, threatFor } from "./lib/recommend";
 
 const champions = rawData.champions as Champion[];
 const championMap = new Map(champions.map((c) => [c.id, c]));
+const TAG_NAMES: Record<string, string> = {
+  Fighter: "전사",
+  Tank: "탱커",
+  Mage: "마법사",
+  Assassin: "암살자",
+  Marksman: "원거리 딜러",
+  Support: "서포터",
+};
 const STORAGE_KEY = "draft-lab:v1";
 const embeddedPortraits = (
   window as Window & {
@@ -170,6 +178,10 @@ function LiveComposition({
 }) {
   const report = analyzeComposition(picked);
   const magicShare = Math.round((report.magic / report.size) * 100);
+  const ids = picked.map((c) => c.id);
+  const synergies = SYNERGIES.filter((s) =>
+    s.pair.every((id) => ids.includes(id)),
+  );
   const stats: [string, Champion[]][] = [
     ["군중 제어", report.crowdControl],
     ["진입", report.engage],
@@ -205,6 +217,19 @@ function LiveComposition({
           </li>
         ))}
       </ul>
+      {synergies.length > 0 && (
+        <ul className="live-synergies">
+          {synergies.map((s) => (
+            <li key={s.pair.join()}>
+              <strong>
+                <Sparkles size={11} />
+                {s.pair.map((id) => championMap.get(id)?.name).join(" + ")}
+              </strong>
+              {s.reason}
+            </li>
+          ))}
+        </ul>
+      )}
       {report.size < 3 ? (
         <p className="live-hint">3명을 고르면 강점과 주의점을 알려드려요.</p>
       ) : (
@@ -288,6 +313,17 @@ function TeamPanel({
                     <Portrait champion={champion} />
                     <span>
                       <strong>{champion.name}</strong>
+                      <em className="pick-tags">
+                        {ROLE_NAMES[role]} ·{" "}
+                        {champion.tags
+                          .map((t) => TAG_NAMES[t] ?? t)
+                          .join("/")}
+                      </em>
+                      {threatFor(champion) && (
+                        <em className="pick-key">
+                          핵심 {threatFor(champion)!.key}
+                        </em>
+                      )}
                       <small>
                         상대법 보기 <ArrowUpRight size={11} />
                       </small>
@@ -348,6 +384,9 @@ function TeamPanel({
                   <Portrait champion={champion} />
                   <span className="ban-slash" />
                   <span className="ban-tooltip">{champion.name}</span>
+                  <em className="ban-name" aria-hidden="true">
+                    {champion.name}
+                  </em>
                 </>
               ) : (
                 <span>{isNext ? <span className="status-dot" /> : "—"}</span>
