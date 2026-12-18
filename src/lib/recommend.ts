@@ -86,6 +86,9 @@ const PRIORITY = [
   "Gnar",
   "Karma",
 ];
+/** 챔피언의 포지션 중 상대가 아직 채우지 않은 자리가 하나라도 있으면 true. */
+export const canStillBePicked = (champion: Champion, filledRoles: Role[]) =>
+  champion.roles.some((r) => !filledRoles.includes(r));
 export function recommend(
   draft: Draft,
   champions: Champion[],
@@ -101,9 +104,12 @@ export function recommend(
   const enemies = teamSelections(draft, otherTeam(turn.team), "pick");
   const selected = new Set(draft.selections.map((s) => s.championId));
   const role = requestedRole ?? nextRole(draft, champions);
+  // 밴 차례: 상대가 이미 채운 포지션에서만 쓰는 챔피언은 상대가 고를 이유가 없어 제외합니다.
+  const enemyRoles = enemies.flatMap((s) => s.role ?? []);
   const pool = champions.filter(
     (c) =>
       !selected.has(c.id) &&
+      (turn.action !== "ban" || canStillBePicked(c, enemyRoles)) &&
       ((turn.action === "ban" && !requestedRole) || c.roles.includes(role)),
   );
   const byId = new Map(champions.map((c) => [c.id, c]));

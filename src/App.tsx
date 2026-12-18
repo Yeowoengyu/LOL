@@ -53,11 +53,19 @@ import type { Champion, Draft, Role, Team } from "./lib/draft";
 import { analyzeComposition } from "./lib/composition";
 import {
   phasePlan,
+  playstyleFor,
   profileFor,
   responseAdvice,
   traitsOf,
 } from "./lib/insights";
-import { countersTo, matchup, recommend, threatFor } from "./lib/recommend";
+import {
+  canStillBePicked,
+  countersTo,
+  matchup,
+  recommend,
+  threatFor,
+} from "./lib/recommend";
+import { reviewTeam } from "./lib/review";
 import {
   addRecord,
   decodeDraft,
@@ -258,16 +266,177 @@ function ProfileCard({
           <i key={t}>{t}</i>
         ))}
       </div>
-      <dl>
-        <div>
-          <dt>강점</dt>
-          <dd>{profile.strength}</dd>
-        </div>
-        <div className="weak">
-          <dt>약점</dt>
-          <dd>{profile.weakness}</dd>
-        </div>
-      </dl>
+      <PlayGuide champion={champion} />
+    </section>
+  );
+}
+// 챔피언의 역할과 플레이 방법을 정리한 가이드입니다.
+function PlayGuide({ champion }: { champion: Champion }) {
+  const guide = playstyleFor(champion);
+  const profile = profileFor(champion);
+  if (!guide && !profile) return null;
+  const rows: [string, string | undefined, string][] = [
+    ["역할", guide?.role, ""],
+    ["플레이", guide?.play, ""],
+    ["핵심 스킬", guide?.tip, ""],
+    ["이럴 때", guide?.pickWhen, ""],
+    ["강점", profile?.strength, "strong"],
+    ["약점", profile?.weakness, "weak"],
+  ];
+  return (
+    <dl className="play-guide">
+      {rows.map(
+        ([label, text, tone]) =>
+          text && (
+            <div key={label} className={tone}>
+              <dt>{label}</dt>
+              <dd>{text}</dd>
+            </div>
+          ),
+      )}
+    </dl>
+  );
+}
+// 픽·밴을 확정하기 전에 고른 챔피언을 소개합니다.
+function ChampionBrief({ champion }: { champion: Champion }) {
+  const profile = profileFor(champion);
+  return (
+    <section className="champion-brief" aria-label={`${champion.name} 소개`}>
+      <h4>
+        {champion.name}
+        <small>{champion.title}</small>
+      </h4>
+      <div className="card-traits">
+        {champion.roles.map((r) => (
+          <i key={r} className="role">
+            {ROLE_NAMES[r]}
+          </i>
+        ))}
+        {champion.tags.map((t) => (
+          <i key={t}>{TAG_NAMES[t] ?? t}</i>
+        ))}
+        {profile && <i className="timing">{profile.timingName} 강세</i>}
+        {traitsOf(champion).map((t) => (
+          <i key={t}>{t}</i>
+        ))}
+      </div>
+      <PlayGuide champion={champion} />
+    </section>
+  );
+}
+// 완료 화면의 팀별 조합 총평입니다.
+function TeamReviewSection({ team, draft }: { team: Team; draft: Draft }) {
+  const toPicks = (side: Team) =>
+    teamSelections(draft, side, "pick").map((s) => ({
+      champion: championMap.get(s.championId)!,
+      role: s.role,
+    }));
+  const review = reviewTeam(toPicks(team), toPicks(otherTeam(team)));
+  return (
+    <section className="team-review" aria-label={`${TEAM_NAMES[team]} 조합 총평`}>
+      <h4>
+        조합 총평 <span>{review.identity.title}</span>
+      </h4>
+      <p className="review-lead">{review.identity.text}</p>
+      <h5>이기는 그림</h5>
+      <ul className="review-list">
+        {review.winCondition.map((text) => (
+          <li key={text}>{text}</li>
+        ))}
+      </ul>
+      <h5>시간대별 운영</h5>
+      <ul className="review-list timeline">
+        {review.timeline.map((t) => (
+          <li key={t.label} className={t.champions.length ? "" : "is-empty"}>
+            <b>{t.label}</b>
+            {t.text}
+          </li>
+        ))}
+      </ul>
+      <h5>핵심 역할</h5>
+      <ul className="review-players">
+        {review.keyPlayers.map((p) => (
+          <li key={p.label}>
+            <Portrait champion={p.champion} />
+            <div>
+              <b>
+                {p.label} · {p.champion.name}
+              </b>
+              {p.text}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <h5>라인별 호흡</h5>
+      <ul className="review-list">
+        {review.laneLinks.map((l) => (
+          <li key={l.label}>
+            <b>
+              {l.label} · {l.names}
+              {l.registered && <i>전용 연계</i>}
+            </b>
+            {l.text}
+          </li>
+        ))}
+      </ul>
+      {review.synergies.length > 0 && (
+        <>
+          <h5>챔피언 시너지 {review.synergies.length}개</h5>
+          <ul className="review-list">
+            {review.synergies.map((s) => (
+              <li key={s.names}>
+                <b>{s.names}</b>
+                {s.reason}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {review.edges.length > 0 && (
+        <>
+          <h5>유리한 상성</h5>
+          <ul className="review-list good">
+            {review.edges.map((e) => (
+              <li key={e.own.id + e.enemy.id}>
+                <b>
+                  {e.own.name} → 상대 {e.enemy.name}
+                </b>
+                {e.reason}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {review.threats.length > 0 && (
+        <>
+          <h5>조심할 상성</h5>
+          <ul className="review-list bad">
+            {review.threats.map((e) => (
+              <li key={e.own.id + e.enemy.id}>
+                <b>
+                  상대 {e.enemy.name} → {e.own.name}
+                </b>
+                {e.reason}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {review.enemyPrep.length > 0 && (
+        <>
+          <h5>상대 조합 대비</h5>
+          <ul className="review-list">
+            {review.enemyPrep.map((p) => (
+              <li key={p.label}>
+                <b>
+                  {p.label} <i>{p.names}</i>
+                </b>
+                {p.text}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </section>
   );
 }
@@ -970,9 +1139,6 @@ function Completion({
         {(["blue", "red"] as Team[]).map((team) => {
           const picks = teamSelections(draft, team, "pick");
           const ids = picks.map((s) => s.championId);
-          const synergies = SYNERGIES.filter((s) =>
-            s.pair.every((id) => ids.includes(id)),
-          );
           const report = analyzeComposition(
             ids.map((id) => championMap.get(id)!),
           );
@@ -983,7 +1149,7 @@ function Completion({
             <div key={team} className={team}>
               <h3>
                 <span className="team-dot" />
-                {TEAM_NAMES[team]} 연계 포인트
+                {TEAM_NAMES[team]}
               </h3>
               <div className="completion-portraits">
                 {picks.map((p) => (
@@ -996,23 +1162,7 @@ function Completion({
                   </button>
                 ))}
               </div>
-              {synergies.length ? (
-                synergies.slice(0, 2).map((s) => (
-                  <p key={s.pair.join()}>
-                    <strong>
-                      {s.pair
-                        .map((id) => championMap.get(id)?.name)
-                        .join(" + ")}
-                    </strong>
-                    {s.reason}
-                  </p>
-                ))
-              ) : (
-                <p>
-                  등록된 전용 연계가 없어요. 핵심 군중 제어의 사용 순서와 딜러의
-                  진입 타이밍을 팀원과 맞춰보세요.
-                </p>
-              )}
+              <TeamReviewSection team={team} draft={draft} />
               <section
                 className="composition-analysis"
                 aria-label={`${TEAM_NAMES[team]} 조합 분석`}
@@ -1085,11 +1235,18 @@ function CounterBoard({
     isPick ? otherTeam(turn.team) : turn.team,
     "pick",
   ).map((s) => championMap.get(s.championId)!);
+  // 밴 차례에는 상대가 이미 채운 포지션 전용 챔피언을 후보에서 뺍니다.
+  const enemyRoles = isPick
+    ? []
+    : teamSelections(draft, otherTeam(turn.team), "pick").flatMap(
+        (s) => s.role ?? [],
+      );
   const rows = targets
     .map((target) => ({
       target,
       counters: countersTo(target.id)
         .map((c) => ({ champion: championMap.get(c.pick)!, reason: c.reason }))
+        .filter((c) => canStillBePicked(c.champion, enemyRoles))
         .sort(
           (a, b) =>
             Number(used.has(a.champion.id)) - Number(used.has(b.champion.id)),
@@ -1844,6 +2001,7 @@ export default function App() {
                     </div>
                   )}
                 </div>
+                {selected && <ChampionBrief champion={selected} />}
                 <div className="selection-bar">
                   <div className="selection-preview">
                     {selected ? (

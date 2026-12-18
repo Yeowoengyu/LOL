@@ -1,3 +1,4 @@
+import { PLAYSTYLES } from "../data/playstyles";
 import { PROFILES } from "../data/profiles";
 import type { Timing } from "../data/profiles";
 import {
@@ -25,7 +26,15 @@ export function profileFor(champion: Champion) {
   return { timing, timingName: TIMING_NAMES[timing], strength, weakness };
 }
 
-const DAMAGE_NAMES = { physical: "물리", magic: "마법", mixed: "혼합" } as const;
+/** 픽 전에 보여 주는 챔피언 플레이 가이드. */
+export function playstyleFor(champion: Champion) {
+  const entry = PLAYSTYLES[champion.id];
+  if (!entry) return undefined;
+  const [role, play, tip, pickWhen] = entry;
+  return { role, play, tip, pickWhen };
+}
+
+const DAMAGE_NAMES ={ physical: "물리", magic: "마법", mixed: "혼합" } as const;
 
 /** 챔피언이 조합에 더하는 요소를 짧은 꼬리표로 정리합니다. */
 export function traitsOf(champion: Champion) {

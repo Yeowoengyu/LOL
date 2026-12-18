@@ -216,6 +216,30 @@ describe("recommendations and matchup knowledge", () => {
     for (const r of recommend(d, champions, "MID", "blue", 20))
       for (const risk of r.risks) expect(risk.name).toBe("야스오");
   });
+  it("skips ban candidates that only play roles the enemy already filled", () => {
+    // 1차 픽 6개까지 진행: 블루 정글·미드·원딜, 레드 탑·정글·서포터
+    let d = draftWithBans();
+    for (const [id, role] of [
+      ["LeeSin", "JUNGLE"],
+      ["Garen", "TOP"],
+      ["Vi", "JUNGLE"],
+      ["Orianna", "MID"],
+      ["Jinx", "ADC"],
+      ["Leona", "SUPPORT"],
+    ] as [string, Role][])
+      d = pick(d, id, role);
+    expect(TURNS[d.selections.length]).toMatchObject({
+      team: "red",
+      action: "ban",
+    });
+    const filled: Role[] = ["JUNGLE", "MID", "ADC"];
+    const bans = recommend(d, champions, undefined, "blue", 200);
+    expect(bans.length).toBeGreaterThan(20);
+    for (const r of bans)
+      expect(r.champion.roles.some((role) => !filled.includes(role))).toBe(
+        true,
+      );
+  });
   it("summarises team compositions", () => {
     const team = (...ids: string[]) => ids.map(champion);
     const allPhysical = analyzeComposition(

@@ -4606,3 +4606,168 @@ select option {
     max-width: calc(100vw - 32px);
   }
 }
+/* 챔피언 플레이 가이드 · 픽 전 소개 */
+.play-guide {
+  margin: 10px 0 0;
+  display: grid;
+  gap: 7px;
+}
+.play-guide > div {
+  display: grid;
+  grid-template-columns: 62px 1fr;
+  gap: 10px;
+  align-items: baseline;
+}
+.play-guide dt {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--lime);
+  white-space: nowrap;
+}
+.play-guide dd {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #d3dce8;
+}
+.play-guide .strong dt {
+  color: #8fd0ff;
+}
+.play-guide .weak dt {
+  color: #f0a08a;
+}
+.champion-brief {
+  margin: 10px 19px 0;
+  padding: 13px 15px 14px;
+  border: 1px solid #b9ed7833;
+  border-radius: 9px;
+  background: #b9ed7808;
+  animation: fade-in 0.2s ease-out;
+}
+.champion-brief h4 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.champion-brief h4 small {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: #a9b6c7;
+}
+.champion-brief .card-traits i.role {
+  border-color: #b9ed7855;
+  color: var(--lime);
+}
+
+/* 완료 화면 조합 총평 */
+.team-review {
+  margin-top: 14px;
+  text-align: left;
+}
+.team-review h4 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.team-review h4 span {
+  padding: 3px 9px;
+  border-radius: 10px;
+  background: rgba(var(--rgb), 0.16);
+  color: var(--team);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.team-review h5 {
+  margin: 16px 0 7px;
+  padding-top: 12px;
+  border-top: 1px solid #222b37;
+  font-size: 12px;
+  font-weight: 600;
+  color: #e7eaf0;
+}
+.composition-reports .team-review p.review-lead {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: #d3dce8;
+}
+.review-list,
+.review-players {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.review-list li {
+  padding-left: 10px;
+  border-left: 2px solid #334052;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #c2cedc;
+}
+.review-list li b {
+  display: block;
+  font-weight: 600;
+  color: #f0f3f8;
+}
+.review-list li b i {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: #263140;
+  color: #b8c6d8;
+  font-size: 10.5px;
+  font-style: normal;
+  font-weight: 500;
+}
+.review-list.timeline li b {
+  display: inline;
+  margin-right: 7px;
+  color: var(--lime);
+}
+.review-list li.is-empty {
+  color: #94a1b3;
+}
+.review-list.good li {
+  border-color: #7cc38a;
+}
+.review-list.bad li {
+  border-color: #e08a7a;
+}
+.review-players li {
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  gap: 10px;
+  align-items: start;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #c2cedc;
+}
+.review-players img {
+  width: 38px;
+  height: 38px;
+  border-radius: 6px;
+}
+.review-players b {
+  display: block;
+  font-weight: 600;
+  color: #f0f3f8;
+}
+@media (max-width: 760px) {
+  .champion-brief {
+    margin: 10px 10px 0;
+    padding: 11px 12px;
+  }
+  .play-guide > div {
+    grid-template-columns: 54px 1fr;
+    gap: 8px;
+  }
+}
